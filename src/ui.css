@@ -45,6 +45,7 @@ a,
 summary {
   cursor: pointer;
 }
+button, a.secondary, summary { touch-action: manipulation }
 button {
   border: none;
   background: none;
@@ -250,7 +251,7 @@ nav button[aria-current] {
   height: 43px;
   border: 1px solid #eef0ea;
 }
-main.wrap {
+.pageContent {
   padding: 34px 0 64px;
 }
 .heading {
@@ -1252,7 +1253,7 @@ summary {
     width: 21px;
     height: 21px;
   }
-  main.wrap {
+  .pageContent {
     padding: 20px 0 calc(110px + env(safe-area-inset-bottom));
   }
   h1 {
@@ -1719,7 +1720,7 @@ summary {
 }
 @media (prefers-reduced-motion: no-preference) {
   :root { --ease-out: cubic-bezier(.2,.75,.22,1); --speed: 210ms }
-  .overview, .lower, .stats, .library, .accountIntro,
+  .accountIntro,
   .transferNote, details[open] > .fields, .savedFoods, .status, [role=alert], .saving {
     animation: rise var(--speed) var(--ease-out);
   }
@@ -1730,7 +1731,6 @@ summary {
   nav [aria-current] svg { animation: selectTab 260ms var(--ease-out) }
   .graph i { transform-origin: bottom; animation: growBar 320ms var(--ease-out) }
   .toast { animation: notify 2600ms ease both; pointer-events: none }
-  button, a.secondary, summary { touch-action: manipulation }
   button:enabled:active, a.secondary:active, summary:active {
     transform: scale(.973); transition-duration: 65ms;
   }
@@ -1748,3 +1748,25 @@ summary {
   :root { --speed: 165ms }
   .bowl img, .mealLabel img, .viewfinder img { filter: none }
 }
+
+.pager {
+  overflow: hidden;
+  overflow: clip;
+  touch-action: pan-y pinch-zoom;
+  min-height: calc(100vh - 82px);
+  min-height: calc(100svh - 82px);
+}
+.pageTrack { position: relative; isolation: isolate }
+.pagePanel { width: 100% }
+.pagePanel[aria-hidden=true] {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+}
+.pagePanel[aria-hidden=true] * { animation: none !important }
+@media (prefers-reduced-motion: no-preference) {
+  .entry, .savedFood { animation: appear 160ms ease-out }
+  .chips button[aria-pressed=true], .icon.add:focus-visible { animation: tick 180ms ease-out }
+  .searchbox:focus-within { transition: box-shadow 150ms ease-out; box-shadow: 0 0 0 3px #184c3714 }
+}
+nav button svg { pointer-events: none }

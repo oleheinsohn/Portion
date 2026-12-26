@@ -1,3 +1,4 @@
+import { Pager } from './Pager'
 import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -471,9 +472,10 @@ function App({account}) {
     const extra=guest.entries.filter(f=>!ids.has(f.id))
     update({saved:mergeFoods(db.saved,guest.saved),entries:[...db.entries,...extra],goals:revision?db.goals:guest.goals},'Gastdaten übernommen',null,true)
   }
+  const tabTouch = useRef(null)
   function changePage(i) {
-    setPage(i)
-    window.scrollTo(0, 0)
+    if (i === page) window.scrollTo(0, 0)
+    else setPage(i)
   }
   return (
     <>
@@ -494,7 +496,20 @@ function App({account}) {
               <button
                 aria-current={page === i ? 'page' : undefined}
                 key={t}
-                onClick={() => changePage(i)}
+                onPointerDown={e => {
+                  tabTouch.current = e.isPrimary && e.pointerType === 'touch'
+                    ? {x:e.clientX, y:e.clientY, id:e.pointerId} : null
+                }}
+                onPointerCancel={() => { tabTouch.current = null }}
+                onPointerUp={e => {
+                  const start = tabTouch.current
+                  tabTouch.current = null
+                  if (start?.id === e.pointerId && Math.hypot(e.clientX-start.x, e.clientY-start.y) < 10)
+                    changePage(i)
+                }}
+                onClick={e => {
+                  if (e.nativeEvent.pointerType !== 'touch' || !e.detail) changePage(i)
+                }}
               >
                 <Icon />
                 {t}
@@ -514,7 +529,8 @@ function App({account}) {
           </button></div>
         </div>
       </header>
-      <main className="wrap">
+      <Pager page={page} count={tabs.length} onChange={changePage}>
+        {page => <>
         {problem&&!modal&&<p role="alert">{problem}</p>}
         {warning && (
           <p role="alert">
@@ -559,7 +575,8 @@ function App({account}) {
             />
           </section>
         )}
-      </main>
+              </>}
+      </Pager>
       {modal && <Sheet {...{ modal, setModal, db, update, date, close, account, guest, moveGuest, syncing, problem, setProblem, instant }} />}
       {notice && (
         <div key={timer.current} className="toast" role="status">
