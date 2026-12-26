@@ -387,6 +387,14 @@ function Stats({ db, date, go }) {
   )
 }
 function App({account}) {
+  const [motion, setMotion] = useState(() => {
+    try { return localStorage.getItem('portion-page-motion') === 'slide' ? 'slide' : 'auto' }
+    catch { return 'auto' }
+  })
+  function chooseMotion(value) {
+    setMotion(value)
+    try { localStorage.setItem('portion-page-motion', value) } catch {}
+  }
   const [db,setDb]=useState(()=>account?.diary||guestData()||initial),
     [syncing,setSyncing]=useState(false),
     [problem,setProblem]=useState(''),
@@ -491,7 +499,22 @@ function App({account}) {
             <img src="/leaf.svg" alt="" />
             Portion
           </button>
-          <nav>
+          <div className="accountTools">
+          {client&&<button className="loginChip" aria-label={account?'Mein Konto':'Anmelden'} onClick={()=>open('account')}>
+            {account?.admin?<ShieldCheck/>:<UserRound/>}<span>{account?(account.admin?'Admin':account.username):'Anmelden'}</span>
+          </button>}
+          <button
+            className="icon settings"
+            aria-label="Einstellungen"
+            onClick={() => open('settings')}
+          >
+            <Settings />
+          </button></div>
+        </div>
+      </header>
+          <nav aria-label="Hauptnavigation" className={'bottomNav motion-' + motion}>
+            <div className="tabRail">
+            <span className="tabMarker" aria-hidden="true" style={{transform:'translateX('+page*100+'%)'}}/>
             {tabs.map(([t, Icon], i) => (
               <button
                 aria-current={page === i ? 'page' : undefined}
@@ -515,21 +538,8 @@ function App({account}) {
                 {t}
               </button>
             ))}
-          </nav>
-          <div className="accountTools">
-          {client&&<button className="loginChip" aria-label={account?'Mein Konto':'Anmelden'} onClick={()=>open('account')}>
-            {account?.admin?<ShieldCheck/>:<UserRound/>}<span>{account?(account.admin?'Admin':account.username):'Anmelden'}</span>
-          </button>}
-          <button
-            className="icon settings"
-            aria-label="Einstellungen"
-            onClick={() => open('settings')}
-          >
-            <Settings />
-          </button></div>
-        </div>
-      </header>
-      <Pager page={page} count={tabs.length} onChange={changePage}>
+          </div></nav>
+      <Pager motion={motion} page={page} count={tabs.length} onChange={changePage}>
         {page => <>
         {problem&&!modal&&<p role="alert">{problem}</p>}
         {warning && (
@@ -577,7 +587,7 @@ function App({account}) {
         )}
               </>}
       </Pager>
-      {modal && <Sheet {...{ modal, setModal, db, update, date, close, account, guest, moveGuest, syncing, problem, setProblem, instant }} />}
+      {modal && <Sheet {...{ motion, chooseMotion, modal, setModal, db, update, date, close, account, guest, moveGuest, syncing, problem, setProblem, instant }} />}
       {notice && (
         <div key={timer.current} className="toast" role="status">
           <Check />

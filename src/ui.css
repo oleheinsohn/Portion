@@ -196,12 +196,6 @@ nav button,
   height: 80px;
   position: relative;
 }
-nav {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  gap: 7px;
-}
 nav button,
 .daynav,
 .primary,
@@ -223,7 +217,6 @@ nav button svg {
   height: 18px;
 }
 nav button[aria-current] {
-  background: #e8f3e8;
   color: #184d35;
   font-weight: 800;
 }
@@ -732,7 +725,7 @@ nav button[aria-current] {
   color: #4d6376;
 }
 @media (hover: hover) {
-  nav button:hover,
+  nav button:not([aria-current]):hover,
   .icon:hover,
   .daynav button:hover,
   .results button:hover,
@@ -1227,31 +1220,6 @@ summary {
   }
   .settings svg {
     width: 19px;
-  }
-  nav {
-    position: fixed;
-    top: auto;
-    bottom: 0;
-    z-index: 4;
-    background: white;
-    border-top: 1px solid var(--border);
-    width: 100%;
-    padding: 7px 2% calc(7px + env(safe-area-inset-bottom));
-    justify-content: center;
-    box-shadow: 0 -4px 18px #202f1b06;
-  }
-  nav button {
-    border-radius: 15px;
-    flex-direction: column;
-    flex: 1;
-    gap: 4px;
-    padding: 7px 4px;
-    max-width: 175px;
-    font-size: 11.5px;
-  }
-  nav button svg {
-    width: 21px;
-    height: 21px;
   }
   .pageContent {
     padding: 20px 0 calc(110px + env(safe-area-inset-bottom));
@@ -1770,3 +1738,58 @@ summary {
   .searchbox:focus-within { transition: box-shadow 150ms ease-out; box-shadow: 0 0 0 3px #184c3714 }
 }
 nav button svg { pointer-events: none }
+
+.bottomNav {
+  position: fixed;
+  z-index: 5;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  justify-content: center;
+  background: white;
+  padding: 8px 2% calc(8px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -4px 20px #1929210a;
+}
+.tabRail {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  width: min(100%, 552px);
+}
+.tabMarker {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 33.333333%;
+  border-radius: 17px;
+  background: #e1f3df;
+  pointer-events: none;
+  transition: transform 390ms cubic-bezier(.22,.74,.24,1);
+}
+.bottomNav button {
+  position: relative;
+  justify-content: center;
+  border-radius: 17px;
+  padding: 8px 2px;
+  font-size: clamp(11px,3vw,13px);
+  flex-direction: column;
+  gap: 4px;
+}
+.bottomNav button svg { width: 22px; height: 22px }
+.bottomNav.motion-slide .tabMarker {
+  transition: transform 390ms cubic-bezier(.22,.74,.24,1) !important;
+}
+.pageContent { padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px)) }
+.toast { bottom: calc(94px + env(safe-area-inset-bottom, 0px)) }
+@media (min-width: 791px) {
+  .bottomNav {
+    width: 550px;
+    margin: auto;
+    bottom: 16px;
+    border: 1px solid var(--border);
+    border-radius: 26px;
+    padding: 7px;
+    box-shadow: 0 5px 25px #143d2d1f;
+  }
+  .bottomNav button { flex-direction: row; font-size: 14px; gap: 9px; padding: 13px 0 }
+}

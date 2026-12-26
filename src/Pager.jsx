@@ -1,10 +1,10 @@
 import React, { useLayoutEffect, useRef, useState } from 'react'
 
-const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const shift = x => 'translate3d(' + x + 'px,0,0)'
 
 // Keep only the active page and its temporary neighbour mounted.
-export function Pager({page, count, onChange, children}) {
+export function Pager({page, count, onChange, children, motion}) {
+  const reduced = () => motion !== 'slide' && matchMedia('(prefers-reduced-motion: reduce)').matches
   const track = useRef(null)
   const drag = useRef(null)
   const offset = useRef(0)
@@ -23,21 +23,40 @@ export function Pager({page, count, onChange, children}) {
     animation.current = null
     offset.current = 0
     el.style.transform = ''
-    if (!el.animate || reduced() || Math.abs(from) < 1) {
+    if (reduced() || Math.abs(from) < 1) {
+      if (reduced() && from && el.animate) el.animate([{opacity:.68},{opacity:1}], {duration:150})
       show(null)
       return
     }
     const distance = Math.min(1, Math.abs(from) / el.offsetWidth)
-    const anim = el.animate([{transform: shift(from)}, {transform: shift(0)}], {
-      duration: 165 + 155 * distance, easing: 'cubic-bezier(.21,.76,.23,1)'
-    })
-    animation.current = anim
-    anim.onfinish = () => {
-      if (animation.current !== anim) return
+    const duration = Math.round(200 + 240 * distance)
+    // Paint the starting position before moving the two adjacent panels.
+    let frame, timer
+    function cleanup() {
+      cancelAnimationFrame(frame)
+      clearTimeout(timer)
+      el.removeEventListener('transitionend', finish)
+      el.style.removeProperty('transition')
+      el.style.removeProperty('transform')
+    }
+    function finish(event) {
+      if (event && (event.target !== el || event.propertyName !== 'transform')) return
+      cleanup()
       animation.current = null
       show(null)
     }
+    animation.current = {cancel:cleanup}
+    el.style.transform = shift(from)
+    frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        el.addEventListener('transitionend', finish)
+        el.style.setProperty('transition', 'transform ' + duration + 'ms cubic-bezier(.25,.68,.26,1)', 'important')
+        el.style.transform = shift(0)
+        timer = setTimeout(finish, duration + 100)
+      })
+    })
   }
+  useLayoutEffect(() => () => animation.current?.cancel(), [])
 
   const last = useRef(page)
   useLayoutEffect(() => {

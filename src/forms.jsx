@@ -444,7 +444,7 @@ function Editor({ food, meal, date, save, remove }) {
     </form>
   )
 }
-export function Sheet({ modal, setModal, db, update, date, close, account, guest, moveGuest, syncing, problem, setProblem, instant }) {
+export function Sheet({ motion:pageMotion, chooseMotion, modal, setModal, db, update, date, close, account, guest, moveGuest, syncing, problem, setProblem, instant }) {
   const { kind, food, meal, back } = modal
   const ref = useRef(null)
   const shade = useRef(null)
@@ -553,6 +553,12 @@ export function Sheet({ modal, setModal, db, update, date, close, account, guest
                 <ChevronRight />
               </button>
             </div>
+            <label>Seitenwechsel
+              <select value={pageMotion} onChange={e=>chooseMotion(e.target.value)}>
+                <option value="auto">Automatisch (Systemeinstellung)</option>
+                <option value="slide">Immer seitlich gleiten</option>
+              </select>
+            </label>
             <h3>Deine Daten</h3>
             <p>{account?'Deine Einträge und Ziele werden bei Supabase in Frankfurt gespeichert. Melde dich auf gemeinsam genutzten Geräten nach der Nutzung ab.':'Dein Gasttagebuch liegt nur in diesem Browser. Wenn du die Website-Daten löschst, gehen deine Gastdaten verloren.'}</p>
             <a
