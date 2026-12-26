@@ -1,5 +1,7 @@
 # Portion mit Supabase
 
+[Änderungsverlauf auf GitHub](CHANGELOG.md)
+
 Der Gastmodus speichert lokal. Angemeldete Nutzer speichern ihre Daten getrennt in Supabase. Der Wechsel vom Gastkonto ist freiwillig. Die Übernahme entfernt die lokale Kopie erst nach bestätigtem Upload. Keine E-Mail-Wiederherstellung. Der Admin sieht Kontonamen und Registrierungsdaten und kann Registrierungen schließen. Die Tagebücher sind per RLS geschützt.
 
 ## Entwicklung und Veröffentlichung

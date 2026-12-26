@@ -1,0 +1,54 @@
+# Änderungen an Portion
+
+Die neuesten Änderungen stehen oben. [Alle Commits auf GitHub](https://github.com/oleheinsohn/Portion/commits/main/)
+
+## 26. Dezember 2026
+
+### Änderungsverlauf auf GitHub
+
+- Die bisherigen GitHub-Updates sind hier zusammengefasst und in der README verlinkt.
+- Die Projektanleitung beschreibt, wie künftige Änderungen im Commit und in dieser Datei dokumentiert werden.
+
+### Sanftere Seitenwechsel · f230ea1
+
+- Die Seiten beschleunigen sanft, erreichen in der Mitte die höchste Geschwindigkeit und bremsen vor dem Ziel ab.
+- Die grüne Tab-Markierung nutzt dieselbe Bewegungskurve. Ein vollständiger Wechsel dauert weiterhin 392 Millisekunden.
+
+### Kalender direkt am Datumsfeld · 4965767
+
+- Der Kalender öffnet sich ohne zusätzliche Abdunklung direkt am Datumsfeld. Bei knappem Platz weicht er nach oben aus.
+- Ein Tipp daneben oder Escape schließt die Auswahl. Das geöffnete Mahlzeitenformular bleibt erhalten.
+
+### Neuer Kalender und schnellere Navigation · 604b9d2
+
+- Tagebuch, Statistik und Mahlzeitenformular verwenden eine gemeinsame Monatsansicht mit Montag als Wochenbeginn, Monats- und Jahresauswahl sowie einer Heute-Taste.
+- Punkte markieren Tage mit Einträgen. Die Tastatur unterstützt Pfeiltasten und Bild auf/ab.
+- Die Wischanimation läuft 25 % schneller. Ihre Dauer sank von 490 auf 392 Millisekunden.
+
+### Geladene Seiten beim Wischen · dd85b5f
+
+- Alle drei Seiten bleiben nebeneinander geladen und bewegen sich gemeinsam mit dem Finger.
+- Jede Seite behält ihre eigene Scrollposition. Der Suchtext bleibt beim Tabwechsel erhalten.
+- Die erweiterte Lebensmittelliste wird erst bei Bedarf geladen. Seitliches Gleiten ist standardmäßig aktiv.
+
+### Navigation am unteren Rand · d37dc8b
+
+- Die Navigation bleibt auf allen Bildschirmbreiten unten. Eine grüne Markierung gleitet zum ausgewählten Tab.
+- Unter Einstellungen → Seitenwechsel lässt sich die Animation an die Systemeinstellung anpassen oder dauerhaft aktivieren.
+
+### Wischgesten · eb25780
+
+- Tagebuch, Statistik und Lebensmittel lassen sich durch Wischen oder Antippen wechseln.
+- Kurze und abgebrochene Gesten kehren zur Ausgangsseite zurück. Vertikales Scrollen bleibt möglich.
+
+### Automatische Veröffentlichung · d16b62b
+
+- Die README beschreibt die Veröffentlichung über den Hauptbranch und die Prüfung des Produktionsbuilds auf Vercel.
+
+### Erster Stand auf GitHub · 7fdf6fa und 46fd105
+
+- Das Projekt enthält das Ernährungstagebuch, Tagesziele, Makronährstoffe und die Wochenstatistik.
+- Lebensmittel lassen sich suchen, manuell erfassen, als Vorlage speichern, per Barcode abrufen oder lokal per Foto schätzen.
+- Gastmodus, Supabase-Konten und Adminbereich sind enthalten.
+- Die Fotoanalyse läuft in unterstützten Browsern im Hintergrund. Suchindex und wiederverwendeter Bildspeicher entlasten die Oberfläche.
+- Dialoge und Hintergrund blenden sich gemeinsam aus. Lokale Zugangsdaten und Build-Dateien sind von Git ausgeschlossen.
