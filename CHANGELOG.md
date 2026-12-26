@@ -4,6 +4,13 @@ Die neuesten Änderungen stehen oben. [Alle Commits auf GitHub](https://github.c
 
 ## 26. Dezember 2026
 
+### Flüssigere Übergänge im Tagebuch und in der Navigation
+
+- Beim Wischen folgt die grüne Tab-Markierung der Seitenbewegung direkt, auch bei Richtungswechseln und abgebrochenen Gesten. Am Seitenrand federt die Ansicht sanft zurück. Die bisherige Kurve und die Dauer von 340 ms für vollständige Wechsel bleiben erhalten.
+- Restkalorien, verzehrte Kalorien und Makros zählen synchron mit den Fortschrittsanzeigen. Bei unterbrochenen Animationen bleibt der gespeicherte Endwert sichtbar. Erreichte Ziele erhalten einen gezeichneten Haken und die Makrobalken einen kurzen Lichtreflex.
+- Dialoge schließen nach erfolgreichem Speichern mit einem weichen Übergang. Unterseiten gleiten beim Öffnen und Zurückgehen aus der jeweiligen Richtung herein.
+- Schnelle Folgetipps setzen an der laufenden Bewegung an. Abgebrochene Berührungen erzeugen keine zusätzliche Tippwelle.
+
 ### Sichtbares Tippfeedback und animierte Tageswerte
 
 - Beim Tippen erscheint am Berührungspunkt eine kurze Welle. Bedienelemente in älteren Browsern ohne separate Skalierung blenden beim Loslassen kurz ab. Die neuen Effekte berücksichtigen reduzierte Bewegung.

@@ -48,10 +48,12 @@ export function bindTapFeedback() {
   function press(event) {
     start = event.isPrimary && event.button === 0 ? [event.clientX, event.clientY] : null
   }
+  function cancel() { start = null }
   function tap(event) {
     const origin = start
     start = null
     if (motion.matches || event.target.closest?.('[inert], :disabled, [aria-disabled=true]')) return
+    if (event.detail && !origin) return
     if (event.detail && origin) {
       const {clientX:x, clientY:y} = event
       if (Math.hypot(x - origin[0], y - origin[1]) > 10) return
@@ -60,19 +62,24 @@ export function bindTapFeedback() {
     }
     const control = event.target.closest?.(controls)
     if (!control?.animate) return
-    active.get(control)?.cancel()
+    const previous = active.get(control)
+    const startScale = previous?.playState === 'running' && scale
+      ? getComputedStyle(control).scale : '.97'
+    previous?.cancel()
     // Older browsers can fade without disturbing position or existing transforms.
     const frames = scale
-      ? [{scale: '.97'}, {scale: '1.015', offset: .62}, {scale: '1'}]
+      ? [{scale: startScale}, {scale: '1.009', offset: .6}, {scale: '1'}]
       : [{opacity: .68}, {opacity: 1}]
     active.set(control, control.animate(frames,
       {duration: 210, easing: 'cubic-bezier(.22,.74,.24,1)'}
     ))
   }
   document.addEventListener('pointerdown', press, true)
+  document.addEventListener('pointercancel', cancel, true)
   document.addEventListener('click', tap, true)
   return () => {
     document.removeEventListener('pointerdown', press, true)
+    document.removeEventListener('pointercancel', cancel, true)
     document.removeEventListener('click', tap, true)
   }
 }

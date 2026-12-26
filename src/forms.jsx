@@ -443,6 +443,8 @@ export function Sheet({ motion:pageMotion, chooseMotion, modal, setModal, db, up
   const ref = useRef(null)
   const shade = useRef(null)
   const closing = useRef(false)
+  const lastModal = useRef(modal)
+  const content = useRef(null)
   const motion = () => ref.current.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches
   const dismiss = () => {
     const dialog = ref.current
@@ -456,7 +458,7 @@ export function Sheet({ motion:pageMotion, chooseMotion, modal, setModal, db, up
     const dim = getComputedStyle(shade.current).opacity
     dialog.inert = true
     shade.current.animate([{opacity: dim}, {opacity: 0}], options)
-    const exit = dialog.animate([start, {opacity: 0, transform: 'translateY(12px)'}], options)
+    const exit = dialog.animate([start, {opacity: 0, transform: 'translateY(14px) scale(.985)'}], options)
     exit.onfinish = exit.oncancel = close
   }
   const navigate = (kind, props = {}) =>
@@ -470,18 +472,30 @@ export function Sheet({ motion:pageMotion, chooseMotion, modal, setModal, db, up
     if (motion()) {
       const options = {duration: 215, easing: 'cubic-bezier(.2,.8,.25,1)'}
       shade.current.animate([{opacity: 0}, {opacity: 1}], options)
-      dialog.animate([{opacity: 0, transform: 'translateY(16px)'}, {opacity: 1, transform: 'none'}], options)
+      dialog.animate([{opacity: 0, transform: 'translateY(18px) scale(.985)'}, {opacity: 1, transform: 'none'}], options)
     }
     return () => {
       dialog.close()
       document.body.style.overflow = overflow
     }
   }, [])
-  useEffect(() => {
+  React.useLayoutEffect(() => {
+    if (modal.leaving) {
+      dismiss()
+      return
+    }
+    const previous = lastModal.current
+    lastModal.current = modal
     setProblem('')
     ref.current.scrollTop = 0
-    ref.current.focus()
-  }, [kind])
+    ref.current.focus({preventScroll: true})
+    if (previous === modal || !motion()) return
+    const direction = modal.back === previous ? 1 : -1
+    content.current.animate([
+      {opacity: .3, transform: 'translateX(' + direction * 24 + 'px)'},
+      {opacity: 1, transform: 'none'}
+    ], {duration: 235, easing: 'cubic-bezier(.18,.75,.22,1)'})
+  }, [modal])
   useEffect(()=>{if(problem)ref.current.scrollTop=0},[problem])
   const today = day()
   const search = () => navigate('search')
@@ -525,7 +539,7 @@ export function Sheet({ motion:pageMotion, chooseMotion, modal, setModal, db, up
       </header>
       {problem&&<div className="saveIssue"><p role="alert">{problem}</p></div>}
       {syncing&&<div role="status" className="saving">Wird gespeichert …</div>}
-      <div key={kind} className={back ? "sheetbody step" : "sheetbody"} inert={syncing}>
+      <div key={kind} ref={content} className="sheetbody" inert={syncing || modal.leaving}>
         {kind==='account'&&(account?<Account account={account} guest={guest} open={navigate}/>:<LoginForm/>)}
         {kind==='admin'&&account?.admin&&<AdminPanel/>}
         {kind==='transfer'&&account&&guest&&<div className="stack">

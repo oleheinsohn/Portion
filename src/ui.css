@@ -738,6 +738,7 @@ nav button[aria-current] {
   }
 }
 dialog {
+  overflow-x: hidden;
   width: min(92vw, 480px);
   max-width: 100%;
   max-height: 90dvh;
@@ -1676,9 +1677,9 @@ summary {
   .transferNote, details[open] > .fields, .savedFoods, .status, [role=alert], .saving {
     animation: rise var(--speed) var(--ease-out);
   }
-  .sheetbody.step, .meals, .results, .actual img,
+  .meals, .results, .actual img,
   .nocam, .accountLoading, .stack > form { animation: appear 155ms ease-out }
-  .dayinput > span, .ring > b, .total > b, .toast svg,
+  .dayinput > span, .total > b, .toast:not(.diaryToast) svg,
   .searchbox button, .accountTabs [aria-pressed=true] { animation: tick var(--speed) var(--ease-out) }
   nav [aria-current] svg { animation: selectTab 260ms var(--ease-out) }
   .graph i { transform-origin: bottom; animation: growBar 320ms var(--ease-out) }
@@ -1764,7 +1765,7 @@ nav button svg { pointer-events: none }
   border-radius: 17px;
   background: #e1f3df;
   pointer-events: none;
-  transition: transform 340ms cubic-bezier(.22,.74,.24,1);
+  transform: translate3d(0,0,0);
 }
 .bottomNav button {
   position: relative;
@@ -1776,9 +1777,6 @@ nav button svg { pointer-events: none }
   gap: 4px;
 }
 .bottomNav button svg { width: 22px; height: 22px }
-.bottomNav.motion-slide .tabMarker {
-  transition: transform 340ms cubic-bezier(.22,.74,.24,1) !important;
-}
 .pageContent { padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px)) }
 .toast { bottom: calc(94px + env(safe-area-inset-bottom, 0px)); pointer-events: none; }
 @media (min-width: 791px) {
@@ -1942,11 +1940,24 @@ nav button svg { pointer-events: none }
   from { opacity: .65; transform: scale(.85); }
   to { opacity: 0; transform: scale(1.65); }
 }
+@keyframes drawCheck { from { stroke-dashoffset: 26; } to { stroke-dashoffset: 0; } }
+@keyframes goalSweep { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 @keyframes goalBarFlash {
   0%,100% { opacity: 1; }
   50% { opacity: .48; }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .goalPop svg path, .diaryToast .toastMark svg path {
+    stroke-dasharray: 26;
+    animation: drawCheck 275ms calc(300ms + var(--diary-delay, 0ms)) ease-out backwards;
+  }
+  .diaryToast .toastMark svg path { animation-delay: 80ms; }
+  .goalCelebration .bar { position: relative; }
+  .goalCelebration .bar::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(110deg, transparent 20%, #ffffffa8 50%, transparent 80%);
+    animation: goalSweep 560ms calc(330ms + var(--diary-delay, 0ms)) ease-in-out both;
+  }
   .entry.entryAdded { animation: entryArrive 780ms cubic-bezier(.22,.74,.24,1) backwards; }
   .goalIcon.goalPop { animation: goalPop 420ms calc(250ms + var(--diary-delay, 0ms)) cubic-bezier(.2,.8,.25,1) both; }
   .goalIcon.goalPop::after {
@@ -1954,11 +1965,12 @@ nav button svg { pointer-events: none }
     border-radius: 50%; pointer-events: none;
     animation: goalRipple 640ms calc(320ms + var(--diary-delay, 0ms)) ease-out both;
   }
-  .goalCelebration .bar i, .goalCelebration .arc {
+  .goalCelebration .arc {
     animation: goalBarFlash 520ms calc(360ms + var(--diary-delay, 0ms)) ease-in-out;
   }
-  .valueUpdate { display: inline-block; animation: tick 300ms cubic-bezier(.22,.74,.24,1); }
+  .valueUpdate { display: inline-block; animation: tick 300ms var(--diary-delay, 0ms) cubic-bezier(.22,.74,.24,1) backwards; }
   .balanceText .valueUpdate { display: block; }
+  .ring > b { animation: tick 250ms var(--diary-delay, 0ms) var(--ease-out) backwards; }
   .diaryToast .toastMark { animation: goalPop 420ms cubic-bezier(.22,.74,.24,1) both; }
   .goalToast { animation-duration: 3600ms; }
   a[href]:active, input:not([type=hidden]):active, select:active, textarea:active {
@@ -1987,8 +1999,12 @@ nav button svg { pointer-events: none }
   to { transform: scale(1.15); opacity: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .tapPulse { animation: tapWave 350ms cubic-bezier(.18,.75,.32,1); }
-  .overview .bar i, .overview .arc { transition-delay: var(--diary-delay, 0ms); }
+  .tapPulse { animation: tapWave 310ms cubic-bezier(.18,.75,.32,1); }
+  .overview .bar i, .overview .arc {
+    transition-delay: var(--diary-delay, 0ms);
+    transition-duration: 430ms;
+    transition-timing-function: cubic-bezier(.33333,1,.66667,1);
+  }
   .installHelp { animation: rise 180ms ease-out; }
   .dateField > span { animation: tick 180ms ease-out; }
 }

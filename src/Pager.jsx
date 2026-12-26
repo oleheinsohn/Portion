@@ -1,7 +1,7 @@
 import React, { useLayoutEffect, useRef } from 'react'
 
 // All panels share one coordinate system. Never reorder them during a gesture.
-export function Pager({page, count, onChange, children, motion}) {
+export function Pager({page, count, onChange, children, motion, marker}) {
   const reduced = () => motion === 'auto' && matchMedia('(prefers-reduced-motion: reduce)').matches
   const track = useRef(null)
   const drag = useRef(null)
@@ -11,6 +11,9 @@ export function Pager({page, count, onChange, children, motion}) {
 
   function paint(value) {
     position.current = value
+    // Draw both elements on the same frame, including reversals and cancelled swipes.
+    const tab = Math.max(0, Math.min(count - 1, value))
+    if (marker.current) marker.current.style.transform = 'translate3d(' + tab * 100 + '%,0,0)'
     track.current.style.transform = 'translate3d(' + (-100 * value) + '%,0,0)'
   }
   function stop() {
@@ -67,11 +70,14 @@ export function Pager({page, count, onChange, children, motion}) {
       blockTap.current = true
       e.currentTarget.setPointerCapture(e.pointerId)
     }
-    const next = page - Math.sign(dx)
-    g.target = next >= 0 && next < count && next !== page ? next : null
+    // When a swipe interrupts the glide, continue toward the next visible panel.
+    const next = dx < 0 ? Math.floor(g.origin + .01) + 1 : Math.ceil(g.origin - .01) - 1
+    g.target = Math.max(0, Math.min(count - 1, next))
     g.distance = Math.min(Math.abs(dx), g.width)
-    const distance = g.target == null ? Math.min(32, g.distance * .14) : g.distance
-    paint(g.origin - Math.sign(dx) * distance / g.width)
+    const raw = g.origin - Math.sign(dx) * g.distance / g.width
+    const bound = Math.max(0, Math.min(count - 1, raw))
+    const excess = (raw - bound) * g.width
+    paint(bound + 32 * Math.tanh(excess / 170) / g.width)
   }
   function end(e, cancel = false) {
     const g = drag.current
@@ -79,8 +85,9 @@ export function Pager({page, count, onChange, children, motion}) {
     drag.current = null
     if (!g.locked) return
     const flick = g.distance > 36 && g.distance / Math.max(1,e.timeStamp-g.time) > .48
-    if (!cancel && g.target != null && (g.distance > g.width * .23 || flick)) {
-      onChange(g.target)
+    if (!cancel && (g.distance > g.width * .23 || flick)) {
+      if (g.target === page) settle(page)
+      else onChange(g.target)
     } else settle(page)
   }
 

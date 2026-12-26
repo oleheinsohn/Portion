@@ -55,28 +55,64 @@ const mealNow = () => {
   const h = new Date().getHours()
   return h < 11 ? 0 : h < 16 ? 1 : h < 21 ? 2 : 3
 }
-// Animate only the changed number, without redrawing the entire diary each frame.
-function Amount({ value, digits = 0, feedback, nutrient }) {
-  const ref = useRef(null)
-  const previous = feedback?.from[nutrient]
+function Amount({ value, digits = 0, nutrient }) {
   const text = fmt(value, digits)
+  return <span className="amountValue"><span aria-hidden="true" data-nutrient={nutrient}>{text}</span><span className="amountFinal">{text}</span></span>
+}
+
+// A single clock for the visible diary. Only changed text nodes are touched per frame.
+function Overview({ goals, total, edit, feedback }) {
+  const ref = useRef(null)
+  const {kcal, p, c, f} = total
   React.useLayoutEffect(() => {
-    const el = ref.current
-    el.textContent = text
-    if (previous == null || previous === value || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const start = performance.now()
-    const duration = feedback.delay + 430
+    if (!feedback || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const root = ref.current
+    const remaining = root.querySelector('.ring b')
+    const label = root.querySelector('.ring span')
+    const values = {kcal, p, c, f}
+    const fields = [...root.querySelectorAll('[data-nutrient]')].map(el => {
+      const key = el.dataset.nutrient
+      return {el, key, from: feedback.from[key], to: values[key]}
+    }).filter(field => field.from !== field.to)
+    if (!fields.length) return
+    const start = performance.now() + feedback.delay
     let frame
-    function step(time) {
-      const progress = Math.max(0, Math.min(1, (time - start - feedback.delay) / 430))
-      const next = progress === 1 ? text : fmt(value + (previous - value) * (1 - progress) ** 3, digits)
-      if (el.textContent !== next) el.textContent = next
-      if (time - start < duration) frame = requestAnimationFrame(step)
+    const write = (el, text) => { if (el.textContent !== text) el.textContent = text }
+    function draw(progress) {
+      for (const {el, key, from, to} of fields) {
+        const value = to + (from - to) * (1 - progress) ** 3
+        write(el, fmt(value, key === 'kcal' ? 0 : 1))
+        if (key === 'kcal') {
+          const left = Math.round(goals.kcal - value)
+          write(remaining, fmt(Math.abs(left)))
+          write(label, left < 0 ? 'kcal über Ziel' : 'kcal übrig')
+        }
+      }
     }
-    step(start)
-    return () => cancelAnimationFrame(frame)
-  }, [value, previous, text, digits, feedback])
-  return <span className="amountValue"><span aria-hidden="true" ref={ref}/><span className="amountFinal">{text}</span></span>
+    function step(time) {
+      if (time >= start) draw(Math.min(1, (time - start) / 430))
+      if (time < start + 430) frame = requestAnimationFrame(step)
+    }
+    draw(0)
+    frame = requestAnimationFrame(step)
+    return () => {
+      cancelAnimationFrame(frame)
+      // On an interruption React may already have rendered another day.
+      for (const {el, key, to} of fields) {
+        if (root.contains(el)) write(el, fmt(to, key === 'kcal' ? 0 : 1))
+      }
+      if (root.contains(remaining)) {
+        const left = Math.round(goals.kcal - kcal)
+        write(remaining, fmt(Math.abs(left)))
+        write(label, left < 0 ? 'kcal über Ziel' : 'kcal übrig')
+      }
+    }
+  }, [feedback, goals.kcal, kcal, p, c, f])
+  return <div ref={ref} className="overview"
+    style={feedback ? {'--diary-delay': feedback.delay + 'ms'} : undefined}>
+    <Balance {...{goals, total, edit, feedback}} />
+    <Macros {...{goals, total, edit, feedback}} daily />
+  </div>
 }
 
 function Balance({ goals, total, edit, feedback }) {
@@ -130,7 +166,7 @@ function Balance({ goals, total, edit, feedback }) {
         </svg>
         <Flame className="flame" fill="currentColor" />
         <b key={diff}>{fmt(Math.abs(diff))}</b>
-        <span>{diff < 0 ? 'kcal über Ziel' : 'kcal übrig'}</span>
+        <span key={'label-' + diff}>{diff < 0 ? 'kcal über Ziel' : 'kcal übrig'}</span>
       </div>
       <div className="balanceText">
         <div>
@@ -140,7 +176,7 @@ function Balance({ goals, total, edit, feedback }) {
           <div>
             Gegessen
             <strong key={total.kcal} className={feedback ? 'valueUpdate' : undefined}>
-              <Amount value={total.kcal} feedback={feedback} nutrient="kcal"/> <small>kcal</small>
+              <Amount value={total.kcal} nutrient="kcal"/> <small>kcal</small>
             </strong>
           </div>
         </div>
@@ -185,7 +221,7 @@ function Macros({ goals, total, edit, daily = false, feedback }) {
               <div className="row">
                 <b>{name}</b>
                 <span className="muted">
-                  <strong key={total[k]} className={feedback ? 'valueUpdate' : undefined}><Amount value={total[k]} feedback={feedback} nutrient={k} digits={1}/></strong> / {fmt(goals[k], 1)} g
+                  <strong key={total[k]} className={feedback ? 'valueUpdate' : undefined}><Amount value={total[k]} nutrient={k} digits={1}/></strong> / {fmt(goals[k], 1)} g
                 </span>
               </div>
               <div className="bar">
@@ -426,9 +462,11 @@ function App({account}) {
     }
     const result = d && changes.entries && !transfer ? entryFeedback(db, next, d) : null
     const event = result && (result.entryIds.length || result.reached.length)
-      ? { ...result, date:d, id:++feedbackSequence.current, delay:page === 0 ? 0 : 240 } : null
+      ? { ...result, date:d, id:++feedbackSequence.current, delay:page !== 0 ? 240 : modal ? 95 : 0 } : null
     setFeedback(event)
-    setDb(next);setModal(returnTo||null)
+    setDb(next)
+    // Commit the diary immediately. Only the visible sheet needs an exit transition.
+    setModal(current => returnTo || (current && { ...current, leaving: true }))
     if(d){setPage(0);setDate(d)}
     setNotice(message)
     clearTimeout(timer.current)
@@ -471,6 +509,7 @@ function App({account}) {
     update({saved:mergeFoods(db.saved,guest.saved),entries:[...db.entries,...extra],goals:revision?db.goals:guest.goals},'Gastdaten übernommen',null,true)
   }
   const tabTouch = useRef(null)
+  const marker = useRef(null)
   function changePage(i) {
     if (i === page) document.querySelector('.pagePanel[aria-hidden="false"]')?.scrollTo(0, 0)
     else {
@@ -505,9 +544,9 @@ function App({account}) {
           </button></div>
         </div>
       </header>
-          <nav aria-label="Hauptnavigation" className={'bottomNav motion-' + motion}>
+          <nav aria-label="Hauptnavigation" className="bottomNav">
             <div className="tabRail">
-            <span className="tabMarker" aria-hidden="true" style={{transform:'translateX('+page*100+'%)'}}/>
+            <span className="tabMarker" aria-hidden="true" ref={marker}/>
             {tabs.map(([t, Icon], i) => (
               <button
                 aria-current={page === i ? 'page' : undefined}
@@ -532,7 +571,7 @@ function App({account}) {
               </button>
             ))}
           </div></nav>
-      <Pager motion={motion} page={page} count={tabs.length} onChange={changePage}>
+      <Pager marker={marker} motion={motion} page={page} count={tabs.length} onChange={changePage}>
         {index => <>
         {problem&&!modal&&<p role="alert">{problem}</p>}
         {warning && (
@@ -548,10 +587,7 @@ function App({account}) {
         </div>
         {index === 0 ? (
           <>
-            <div className="overview" style={dayFeedback ? {'--diary-delay': dayFeedback.delay + 'ms'} : undefined}>
-              <Balance {...{ goals: db.goals, total, edit }} feedback={dayFeedback} />
-              <Macros {...{ goals: db.goals, total, edit }} daily feedback={dayFeedback} />
-            </div>
+            <Overview goals={db.goals} total={total} edit={edit} feedback={dayFeedback} />
             <div className="lower">
               <MealList key={date} {...{ entries, open }} feedback={dayFeedback} />
               <Quick open={open} />
