@@ -438,7 +438,7 @@ function Editor({ entries, food, meal, date, save, remove }) {
     </form>
   )
 }
-export function Sheet({ motion:pageMotion, chooseMotion, modal, setModal, db, update, date, close, account, guest, moveGuest, syncing, problem, setProblem, instant }) {
+export function Sheet({ settingsIcon, motion:pageMotion, chooseMotion, modal, setModal, db, update, date, close, account, guest, moveGuest, syncing, problem, setProblem, instant }) {
   const { kind, food, meal, back } = modal
   const ref = useRef(null)
   const shade = useRef(null)
@@ -471,6 +471,9 @@ export function Sheet({ motion:pageMotion, chooseMotion, modal, setModal, db, up
     document.body.style.overflow = 'hidden'
     if (motion()) {
       const options = {duration: 215, easing: 'cubic-bezier(.2,.8,.25,1)'}
+      if (kind === 'settings') {
+        settingsIcon.current?.animate([{transform: 'rotate(0deg)'}, {transform: 'rotate(180deg)'}], options)
+      }
       shade.current.animate([{opacity: 0}, {opacity: 1}], options)
       dialog.animate([{opacity: 0, transform: 'translateY(18px) scale(.985)'}, {opacity: 1, transform: 'none'}], options)
     }

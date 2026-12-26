@@ -4,6 +4,10 @@ Die neuesten Änderungen stehen oben. [Alle Commits auf GitHub](https://github.c
 
 ## 27. Dezember 2026
 
+### Drehendes Zahnrad beim Öffnen der Einstellungen
+
+- Das Zahnrad dreht sich beim Öffnen im Uhrzeigersinn um eine halbe Umdrehung. Die Drehung läuft synchron mit dem Fenster über 215 ms und entfällt bei reduzierter Bewegung.
+
 ### Scrollbalken synchron zum Seitenwechsel ausblenden
 
 - Der Scrollbalken von Tagebuch, Statistik und Lebensmitteln bleibt am rechten Bildschirmrand. Beim Wischen und beim Antippen eines Tabs blendet er sich im Takt der Seitenbewegung aus. Ein vollständiger Wechsel dauert weiterhin 340 ms.

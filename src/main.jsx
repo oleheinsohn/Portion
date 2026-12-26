@@ -510,6 +510,7 @@ function App({account}) {
   }
   const tabTouch = useRef(null)
   const marker = useRef(null)
+  const settingsIcon = useRef(null)
   function changePage(i) {
     if (i === page) document.querySelector('.pagePanel[aria-hidden="false"]')?.scrollTo(0, 0)
     else {
@@ -540,7 +541,7 @@ function App({account}) {
             aria-label="Einstellungen"
             onClick={() => open('settings')}
           >
-            <Settings />
+            <Settings ref={settingsIcon} />
           </button></div>
         </div>
       </header>
@@ -616,7 +617,7 @@ function App({account}) {
         )}
               </>}
       </Pager>
-      {modal && <Sheet {...{ motion, chooseMotion, modal, setModal, db, update, date, close, account, guest, moveGuest, syncing, problem, setProblem, instant }} />}
+      {modal && <Sheet {...{ settingsIcon, motion, chooseMotion, modal, setModal, db, update, date, close, account, guest, moveGuest, syncing, problem, setProblem, instant }} />}
       {notice && (
         <div key={timer.current} className={'toast' + (feedback ? ' diaryToast' : '') + (feedback?.reached.length ? ' goalToast' : '')} role="status">
           <span className="toastMark"><Check /></span>
