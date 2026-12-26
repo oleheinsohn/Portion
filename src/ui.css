@@ -192,7 +192,7 @@ nav button,
   width: 39px;
   height: 39px;
 }
-.top .wrap {
+.top .wrap, .gearAnchor {
   height: 80px;
   position: relative;
 }
@@ -1192,7 +1192,7 @@ summary {
   .wrap {
     width: min(92%, 625px);
   }
-  .top .wrap {
+  .top .wrap, .gearAnchor {
     height: 64px;
   }
   .brand {
@@ -2054,4 +2054,38 @@ nav button svg { pointer-events: none }
     width: 13px;
     height: 13px;
   }
+}
+
+/* A fixed gear above the settings surface, aligned with the header button. */
+.settingsDialog {
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+.settingsPanel {
+  max-height: inherit;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  border-radius: inherit;
+  box-shadow: 0 12px 55px #03140935;
+  background: white;
+}
+.gearAnchor {
+  position: fixed;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  pointer-events: none;
+  z-index: 4;
+}
+.gearAnchor .settings {
+  pointer-events: auto;
+  box-shadow: 0 2px 10px #10291e25;
+}
+@media (max-width: 640px) {
+  .settingsDialog { max-height: calc(100dvh - 124px); }
+}
+@media (max-width: 520px) {
+  .settingsDialog { max-height: calc(100dvh - 64px); }
 }

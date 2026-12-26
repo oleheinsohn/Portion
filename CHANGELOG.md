@@ -4,6 +4,11 @@ Die neuesten Änderungen stehen oben. [Alle Commits auf GitHub](https://github.c
 
 ## 27. Dezember 2026
 
+### Einstellungen aus dem Zahnrad öffnen
+
+- Das Zahnrad bleibt über der abgedunkelten Seite an seinem Platz und lässt sich auch bei geöffneten Einstellungen antippen. Das Fenster wächst beim Öffnen aus der Mitte des Zahnrads und zieht sich beim Schließen dorthin zurück.
+- Die halbe Drehung bleibt mit dem Öffnen synchron. Auf schmalen Bildschirmen bleibt oben Platz für das Zahnrad, während sich der Inhalt unabhängig scrollen lässt. Die Einstellung für reduzierte Bewegung wird berücksichtigt.
+
 ### Drehendes Zahnrad beim Öffnen der Einstellungen
 
 - Das Zahnrad dreht sich beim Öffnen im Uhrzeigersinn um eine halbe Umdrehung. Die Drehung läuft synchron mit dem Fenster über 215 ms und entfällt bei reduzierter Bewegung.

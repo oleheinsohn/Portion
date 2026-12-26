@@ -2,7 +2,7 @@ import {DatePicker} from './Calendar'
 import {InstallOption} from './Install'
 import React, { useEffect, useState, useRef } from 'react'
 import {
-  Camera, Pencil, BookPlus,
+  Camera, Pencil, BookPlus, Settings,
   ScanBarcode,
   ChevronRight,
   ChevronLeft,
@@ -438,10 +438,23 @@ function Editor({ entries, food, meal, date, save, remove }) {
     </form>
   )
 }
-export function Sheet({ settingsIcon, motion:pageMotion, chooseMotion, modal, setModal, db, update, date, close, account, guest, moveGuest, syncing, problem, setProblem, instant }) {
+export function Sheet({ motion:pageMotion, chooseMotion, modal, setModal, db, update, date, close, account, guest, moveGuest, syncing, problem, setProblem, instant }) {
   const { kind, food, meal, back } = modal
   const ref = useRef(null)
   const shade = useRef(null)
+  const fromSettings = useRef(kind === 'settings').current
+  const panel = useRef(null)
+  const gear = useRef(null)
+  const surface = () => panel.current || ref.current
+
+  function setOrigin() {
+    // The gear stays in the dialog's top layer, outside the scaled panel.
+    const button = gear.current.getBoundingClientRect()
+    const box = panel.current.getBoundingClientRect()
+    const x = button.left + button.width / 2 - box.left
+    const y = button.top + button.height / 2 - box.top
+    panel.current.style.transformOrigin = x + 'px ' + y + 'px'
+  }
   const closing = useRef(false)
   const lastModal = useRef(modal)
   const content = useRef(null)
@@ -453,12 +466,20 @@ export function Sheet({ settingsIcon, motion:pageMotion, chooseMotion, modal, se
     if (!motion()) return close()
     // Start from the current frame even when closed mid-entrance.
     const options = {duration: 165, easing: 'cubic-bezier(.32,0,.4,1)', fill: 'forwards'}
-    const style = getComputedStyle(dialog)
+    const target = surface()
+    const style = getComputedStyle(target)
     const start = {opacity: style.opacity, transform: style.transform}
+    if (fromSettings) {
+      // Re-measure after resizing or navigating, but preserve an interrupted opening.
+      if (start.transform === 'none') setOrigin()
+      const rotation = getComputedStyle(gear.current).transform
+      gear.current.animate([{transform: rotation}, {transform: 'rotate(0deg)'}], options)
+    }
     const dim = getComputedStyle(shade.current).opacity
     dialog.inert = true
     shade.current.animate([{opacity: dim}, {opacity: 0}], options)
-    const exit = dialog.animate([start, {opacity: 0, transform: 'translateY(14px) scale(.985)'}], options)
+    const end = fromSettings ? 'scale(.025)' : 'translateY(14px) scale(.985)'
+    const exit = target.animate([start, {opacity: 0, transform: end}], options)
     exit.onfinish = exit.oncancel = close
   }
   const navigate = (kind, props = {}) =>
@@ -471,11 +492,14 @@ export function Sheet({ settingsIcon, motion:pageMotion, chooseMotion, modal, se
     document.body.style.overflow = 'hidden'
     if (motion()) {
       const options = {duration: 215, easing: 'cubic-bezier(.2,.8,.25,1)'}
-      if (kind === 'settings') {
-        settingsIcon.current?.animate([{transform: 'rotate(0deg)'}, {transform: 'rotate(180deg)'}], options)
+      if (fromSettings) {
+        setOrigin()
+        gear.current.animate([{transform: 'rotate(0deg)'}, {transform: 'rotate(180deg)'}],
+          {...options, fill: 'forwards'})
       }
       shade.current.animate([{opacity: 0}, {opacity: 1}], options)
-      dialog.animate([{opacity: 0, transform: 'translateY(18px) scale(.985)'}, {opacity: 1, transform: 'none'}], options)
+      const start = fromSettings ? 'scale(.025)' : 'translateY(18px) scale(.985)'
+      surface().animate([{opacity: 0, transform: start}, {opacity: 1, transform: 'none'}], options)
     }
     return () => {
       dialog.close()
@@ -490,7 +514,7 @@ export function Sheet({ settingsIcon, motion:pageMotion, chooseMotion, modal, se
     const previous = lastModal.current
     lastModal.current = modal
     setProblem('')
-    ref.current.scrollTop = 0
+    surface().scrollTop = 0
     ref.current.focus({preventScroll: true})
     if (previous === modal || !motion()) return
     const direction = modal.back === previous ? 1 : -1
@@ -499,32 +523,11 @@ export function Sheet({ settingsIcon, motion:pageMotion, chooseMotion, modal, se
       {opacity: 1, transform: 'none'}
     ], {duration: 235, easing: 'cubic-bezier(.18,.75,.22,1)'})
   }, [modal])
-  useEffect(()=>{if(problem)ref.current.scrollTop=0},[problem])
+  useEffect(()=>{if(problem)surface().scrollTop=0},[problem])
   const today = day()
   const search = () => navigate('search')
-  return (
+  const body = (
     <>
-    <div ref={shade} className="sheetShade" aria-hidden="true" />
-    <dialog
-      ref={ref}
-      aria-label={titles[kind]}
-      onCancel={(e) => {
-        e.preventDefault()
-        dismiss()
-      }}
-      onClick={(e) => {
-        if (e.target === ref.current) {
-          const r = e.target.getBoundingClientRect()
-          if (
-            e.clientX < r.left ||
-            e.clientX > r.right ||
-            e.clientY < r.top ||
-            e.clientY > r.bottom
-          )
-            dismiss()
-        }
-      }}
-    >
       <header className="sheethead" inert={syncing}>
         {back && (
           <button
@@ -659,6 +662,41 @@ export function Sheet({ settingsIcon, motion:pageMotion, chooseMotion, modal, se
           </div>
         )}
       </div>
+    </>
+  )
+  return (
+    <>
+    <div ref={shade} className="sheetShade" aria-hidden="true" />
+    <dialog
+      ref={ref}
+      className={fromSettings ? "settingsDialog" : undefined}
+      aria-label={titles[kind]}
+      onCancel={(e) => {
+        e.preventDefault()
+        dismiss()
+      }}
+      onClick={(e) => {
+        if (e.target === ref.current) {
+          const r = e.target.getBoundingClientRect()
+          if (
+            e.clientX < r.left ||
+            e.clientX > r.right ||
+            e.clientY < r.top ||
+            e.clientY > r.bottom
+          )
+            dismiss()
+        }
+      }}
+    >
+      {fromSettings ? <>
+        <div className="settingsPanel" ref={panel}>{body}</div>
+        <div className="gearAnchor wrap">
+          <button type="button" className="icon settings" aria-label="Einstellungen ausblenden"
+            disabled={syncing} onClick={dismiss}>
+            <Settings ref={gear}/>
+          </button>
+        </div>
+      </> : body}
     </dialog>
     </>
   )
