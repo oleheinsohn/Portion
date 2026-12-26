@@ -4,6 +4,10 @@ Die neuesten Änderungen stehen oben. [Alle Commits auf GitHub](https://github.c
 
 ## 26. Dezember 2026
 
+### Ursprüngliche Wischkurve
+
+- Seitenwechsel und Tab-Markierung starten wieder direkt und bremsen zum Ziel hin sanft ab. Die Dauer für einen vollständigen Wechsel bleibt bei 340 ms.
+
 ### Schnellere Seitenwechsel
 
 - Seiten und grüne Tab-Markierung gleiten in 340 statt 490 ms zum Ziel. Die sanfte Beschleunigung und das Abbremsen bleiben erhalten. Nach dem Wischen verkürzt sich die Restdauer je nach Strecke.
