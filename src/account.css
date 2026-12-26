@@ -1,0 +1,34 @@
+.accountTools,.loginChip,.accountIntro,.accountSymbol,.transferNote,.saving,.accountTabs{display:flex;align-items:center}
+.accountTools{gap:12px}
+.loginChip{justify-content:center;gap:8px;color:#174731;background:#ebf4e9;height:42px;border-radius:22px;padding:0 16px;font-size:14px;font-weight:780}
+.loginChip:hover{background:#dcecd9}
+.loginChip span{max-width:96px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.loginChip svg{width:18px;height:18px}
+.accountTabs{background:#f1f4ef;border-radius:15px;padding:4px}
+.accountTabs button{flex:1;text-align:center;padding:11px 6px;font-size:14px;color:#546a5b}
+.accountTabs button[aria-pressed=true]{background:white;box-shadow:0 1px 5px #0e2e2217;border-radius:12px;color:#194b36;font-weight:800}
+.accountIntro{padding:9px 0 4px;gap:14px}
+.accountIntro h3,.people b{overflow-wrap:anywhere}
+.accountIntro>div{min-width:0}
+.accountIntro small{margin-top:5px}
+.accountSymbol{flex:none;justify-content:center;width:50px;height:50px;color:#d4fc9c;background:#194932;border-radius:17px}
+.accountSymbol svg{width:26px;height:26px}
+.secret{position:relative;display:block;margin-top:8px}
+.secret input{padding-right:46px}
+.secret button{position:absolute;right:5px;top:4px;color:#526e5f}
+.secret button svg{width:19px}
+.accountLoading{max-width:400px;margin:12vh auto 0;padding:24px;text-align:center}
+.accountLoading img{margin:0 auto 15px}
+.transferNote{justify-content:space-between;gap:10px;padding:12px 16px;margin-bottom:20px;background:#e4f2dc;color:#143f2c;font-size:14px;border-radius:18px}
+.transferNote span{flex:1}
+.transferNote button:first-of-type{font-weight:780;text-decoration:underline}
+.transferNote .icon{width:30px;height:30px;font-size:22px}
+.saving{position:sticky;z-index:5;top:80px;text-align:center;justify-content:center;background:#174932;color:white;font-size:14px;padding:9px}
+.saveIssue{padding:14px 22px 0}
+.people .row{padding:13px 0;border-bottom:1px solid var(--border);font-size:14px;gap:10px}
+.people small{white-space:nowrap}
+.signupSwitch{padding:8px 14px;font-weight:720;font-size:13px;border-radius:25px;background:#feece2;color:#8b4330}
+.signupSwitch[aria-checked=true]{background:#e2f4d6;color:#184831}
+@media(min-width:791px) and (max-width:1050px){.loginChip span{max-width:65px}.accountTools{gap:6px}.loginChip{padding:0 10px}nav button{padding:11px}}
+@media(max-width:790px){.accountTools{gap:7px}.loginChip{height:36px;font-size:13px;padding:0 12px;gap:6px}.loginChip span{max-width:97px}.loginChip svg{width:16px}.transferNote{font-size:12px;padding:10px;gap:6px}}
+@media(max-width:370px){.loginChip span{max-width:72px}.loginChip{padding:0 9px}}

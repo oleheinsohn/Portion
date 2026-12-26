@@ -1,0 +1,2 @@
+[functions.portion-register]
+verify_jwt = false

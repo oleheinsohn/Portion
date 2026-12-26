@@ -1,0 +1,12 @@
+.env*
+node_modules/
+dist/
+tests/
+README.md
+public/ort-wasm-*
+supabase/
+*.txt.bak
+*Admin*.txt
+*.pem
+*.key
+*.zip
