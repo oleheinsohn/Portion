@@ -1,3 +1,4 @@
+import { useSwipeDismiss } from './useSwipeDismiss'
 import {DatePicker} from './Calendar'
 import {InstallOption} from './Install'
 import React, { useEffect, useState, useRef } from 'react'
@@ -459,13 +460,14 @@ export function Sheet({ motion:pageMotion, chooseMotion, modal, setModal, db, up
   const lastModal = useRef(modal)
   const content = useRef(null)
   const motion = () => ref.current.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches
-  const dismiss = () => {
+  const dismiss = (swipe = 0) => {
+    const pulled = typeof swipe === 'number' && swipe > 0
     const dialog = ref.current
     if (syncing || closing.current) return
     closing.current = true
     if (!motion()) return close()
     // Start from the current frame even when closed mid-entrance.
-    const options = {duration: 165, easing: 'cubic-bezier(.32,0,.4,1)', fill: 'forwards'}
+    const options = {duration: pulled ? 210 : 165, easing: 'cubic-bezier(.32,0,.4,1)', fill: 'forwards'}
     const target = surface()
     const style = getComputedStyle(target)
     const start = {opacity: style.opacity, transform: style.transform}
@@ -478,10 +480,13 @@ export function Sheet({ motion:pageMotion, chooseMotion, modal, setModal, db, up
     const dim = getComputedStyle(shade.current).opacity
     dialog.inert = true
     shade.current.animate([{opacity: dim}, {opacity: 0}], options)
-    const end = fromSettings ? 'scale(.025)' : 'translateY(14px) scale(.985)'
+    const end = pulled
+      ? 'translateY(' + (swipe + Math.max(60, innerHeight - target.getBoundingClientRect().top)) + 'px)'
+      : fromSettings ? 'scale(.025)' : 'translateY(14px) scale(.985)'
     const exit = target.animate([start, {opacity: 0, transform: end}], options)
     exit.onfinish = exit.oncancel = close
   }
+  useSwipeDismiss({root:ref, panel, shade, disabled:syncing || modal.leaving, view:kind, onDismiss:dismiss})
   const navigate = (kind, props = {}) =>
     setModal({ kind, meal, back: modal, ...props })
   const pick = (food) => navigate('add', { food })

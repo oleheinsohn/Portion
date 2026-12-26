@@ -2089,3 +2089,5 @@ nav button svg { pointer-events: none }
 @media (max-width: 520px) {
   .settingsDialog { max-height: calc(100dvh - 64px); }
 }
+
+.sheethead, .calTop { -webkit-user-select: none; user-select: none; }

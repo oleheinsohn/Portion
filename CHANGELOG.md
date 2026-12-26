@@ -4,6 +4,12 @@ Die neuesten Änderungen stehen oben. [Alle Commits auf GitHub](https://github.c
 
 ## 27. Dezember 2026
 
+### Pop-ups nach unten wegwischen
+
+- Dialoge und Kalender lassen sich an der Kopfzeile oder auf freien Flächen nach unten ziehen. Bei Dialogen funktioniert das auch auf dem abgedunkelten Hintergrund. Kurze und abgebrochene Gesten lassen das Fenster zurückgleiten.
+- Bei gescrolltem Inhalt bleibt die Wischgeste zum Scrollen verfügbar. Die Kopfzeile schließt weiterhin. Eingabefelder und Schaltflächen sowie laufende Speichervorgänge sind von der Schließgeste ausgenommen.
+- Das Wegwischen des Kalenders im Formular schließt nur den Kalender. Die Geste funktioniert auch mit der Maus und berücksichtigt reduzierte Bewegung.
+
 ### Einstellungen aus dem Zahnrad öffnen
 
 - Das Zahnrad bleibt über der abgedunkelten Seite an seinem Platz und lässt sich auch bei geöffneten Einstellungen antippen. Das Fenster wächst beim Öffnen aus der Mitte des Zahnrads und zieht sich beim Schließen dorthin zurück.

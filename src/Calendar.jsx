@@ -1,3 +1,4 @@
+import { useSwipeDismiss } from './useSwipeDismiss'
 import React,{useState,useRef,useLayoutEffect,useMemo} from 'react'
 import {createPortal} from 'react-dom'
 import {CalendarDays,ChevronLeft,ChevronRight,X,ChevronDown} from 'lucide-react'
@@ -35,6 +36,16 @@ function Calendar({anchor,date,today,entries,close,pick}) {
   const [cursor,go]=useState(date)
   const [jump,toggle]=useState(false)
   const ref=useRef(null), focusDay=useRef(true)
+  useSwipeDismiss({root:ref, onDismiss:distance => {
+    const panel = ref.current
+    if (!panel.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return close()
+    panel.inert = true
+    const exit = panel.animate([
+      {transform: panel.style.transform, opacity: 1},
+      {transform: 'translateY(' + (distance + 70) + 'px)', opacity: 0}
+    ], {duration: 160, easing: 'ease-out', fill: 'forwards'})
+    exit.onfinish = close
+  }})
   const marked=useMemo(()=>new Set(entries.map(e=>e.date)),[entries])
   const d=parse(cursor), y=d.getFullYear(), m=d.getMonth()
   const first=new Date(y,m,1,12)
