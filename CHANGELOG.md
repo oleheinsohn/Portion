@@ -4,6 +4,11 @@ Die neuesten Änderungen stehen oben. [Alle Commits auf GitHub](https://github.c
 
 ## 26. Dezember 2026
 
+### Ursprüngliches Tempo für Seitenwechsel
+
+- Ein vollständiger Wechsel dauert wieder 490 statt 392 Millisekunden. Nach dem Loslassen richtet sich die Dauer nach dem verbleibenden Weg.
+- Die grüne Markierung wechselt ebenfalls in 490 Millisekunden den Tab. Das sanfte Beschleunigen und Abbremsen bleibt erhalten.
+
 ### Änderungsverlauf auf GitHub
 
 - Die bisherigen GitHub-Updates sind hier zusammengefasst und in der README verlinkt.

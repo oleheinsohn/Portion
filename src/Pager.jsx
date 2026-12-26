@@ -22,7 +22,7 @@ export function Pager({page, count, onChange, children, motion}) {
     const from = position.current
     const delta = target - from
     if (reduced() || Math.abs(delta) < .001) return paint(target)
-    const duration = 160 + 232 * Math.min(1, Math.abs(delta))
+    const duration = 200 + 290 * Math.min(1, Math.abs(delta))
     let start
     function step(time) {
       start ??= time
