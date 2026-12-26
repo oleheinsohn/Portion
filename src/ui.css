@@ -1764,7 +1764,7 @@ nav button svg { pointer-events: none }
   border-radius: 17px;
   background: #e1f3df;
   pointer-events: none;
-  transition: transform 312ms cubic-bezier(.22,.74,.24,1);
+  transition: transform 392ms cubic-bezier(.333333,0,.666667,1);
 }
 .bottomNav button {
   position: relative;
@@ -1777,7 +1777,7 @@ nav button svg { pointer-events: none }
 }
 .bottomNav button svg { width: 22px; height: 22px }
 .bottomNav.motion-slide .tabMarker {
-  transition: transform 312ms cubic-bezier(.22,.74,.24,1) !important;
+  transition: transform 392ms cubic-bezier(.333333,0,.666667,1) !important;
 }
 .pageContent { padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px)) }
 .toast { bottom: calc(94px + env(safe-area-inset-bottom, 0px)) }

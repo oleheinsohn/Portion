@@ -27,8 +27,8 @@ export function Pager({page, count, onChange, children, motion}) {
     function step(time) {
       start ??= time
       const t = Math.min(1, (time - start) / duration)
-      // Ease out from the exact position at which the finger was lifted.
-      const progress = 1 - (1 - t) ** 3 * (1 + t)
+      // Smoothstep starts and stops at rest, peaking halfway through.
+      const progress = t * t * (3 - 2 * t)
       paint(from + delta * progress)
       if (t < 1) animation.current = requestAnimationFrame(step)
       else animation.current = null
