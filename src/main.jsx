@@ -388,8 +388,8 @@ function Stats({ db, date, go }) {
 }
 function App({account}) {
   const [motion, setMotion] = useState(() => {
-    try { return localStorage.getItem('portion-page-motion') === 'slide' ? 'slide' : 'auto' }
-    catch { return 'auto' }
+    try { return localStorage.getItem('portion-page-motion') === 'auto' ? 'auto' : 'slide' }
+    catch { return 'slide' }
   })
   function chooseMotion(value) {
     setMotion(value)
@@ -482,7 +482,7 @@ function App({account}) {
   }
   const tabTouch = useRef(null)
   function changePage(i) {
-    if (i === page) window.scrollTo(0, 0)
+    if (i === page) document.querySelector('.pagePanel[aria-hidden="false"]')?.scrollTo(0, 0)
     else setPage(i)
   }
   return (
@@ -540,7 +540,7 @@ function App({account}) {
             ))}
           </div></nav>
       <Pager motion={motion} page={page} count={tabs.length} onChange={changePage}>
-        {page => <>
+        {index => <>
         {problem&&!modal&&<p role="alert">{problem}</p>}
         {warning && (
           <p role="alert">
@@ -550,10 +550,10 @@ function App({account}) {
         )}
         {account&&guest&&!hidden&&<div className="transferNote"><span>Auf diesem Gerät sind noch Gastdaten vorhanden.</span><button onClick={()=>open('transfer')}>Übernehmen</button><button className="icon" aria-label="Später" onClick={()=>setHidden(true)}>×</button></div>}
         <div className="heading">
-          <h1>{page === 0 ? 'Mein Tagebuch' : tabs[page][0]}</h1>
-          {page !== 2 && <DatePicker {...{ date, setDate }} />}
+          <h1>{index === 0 ? 'Mein Tagebuch' : tabs[index][0]}</h1>
+          {index !== 2 && <DatePicker {...{ date, setDate }} />}
         </div>
-        {page === 0 ? (
+        {index === 0 ? (
           <>
             <div className="overview">
               <Balance {...{ goals: db.goals, total, edit }} />
@@ -564,7 +564,7 @@ function App({account}) {
               <Quick open={open} />
             </div>
           </>
-        ) : page === 1 ? (
+        ) : index === 1 ? (
           <Stats
             db={db}
             date={date}
@@ -577,7 +577,7 @@ function App({account}) {
           />
         ) : (
           <section className="card library">
-            <FoodSearch
+            <FoodSearch active={page === 2}
               pick={(food) => open('add', { food })}
               entries={db.entries} saved={db.saved} instant={instant} syncing={syncing}
               navigate={open}

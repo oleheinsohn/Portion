@@ -1718,16 +1718,32 @@ summary {
 }
 
 .pager {
+  --header-height: 81px;
+  height: calc(100vh - var(--header-height));
+  height: calc(100dvh - var(--header-height));
   overflow: hidden;
   overflow: clip;
-  touch-action: pan-y pinch-zoom;
-  min-height: calc(100vh - 82px);
-  min-height: calc(100svh - 82px);
 }
-.pageTrack { position: relative; isolation: isolate }
-.pagePanel { width: 100% }
+@media (max-width: 790px) {
+  .pager { --header-height: 65px }
+}
+.pageTrack {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  isolation: isolate;
+  transform: translate3d(0,0,0);
+}
+.pagePanel {
+  flex: 0 0 100%;
+  min-width: 0;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  touch-action: pan-y pinch-zoom;
+  scrollbar-width: thin;
+}
 .pagePanel[aria-hidden=true] {
-  position: absolute;
   pointer-events: none;
   user-select: none;
 }

@@ -44,12 +44,14 @@ function searchable(item) {
   return searchIndex.get(item)
 }
 let bls
-export function FoodSearch({ pick, navigate, entries, saved=[], chosenMeal, instant, syncing, quick = false }) {
+export function FoodSearch({ active=true, pick, navigate, entries, saved=[], chosenMeal, instant, syncing, quick = false }) {
   const [query, setQuery] = useState(''),
     [list, setList] = useState(bls || []),
     [error, setError] = useState(false),
     [limit, setLimit] = useState(24)
   useEffect(() => {
+    if (!active) return
+    if (bls) { setList(bls); return }
     if (!bls)
       fetch('/bls.json')
         .then((r) => r.json())
@@ -67,7 +69,7 @@ export function FoodSearch({ pick, navigate, entries, saved=[], chosenMeal, inst
           setList(bls)
         })
         .catch(() => setError(true))
-  }, [])
+  }, [active])
   const recent = React.useMemo(() => Array.from(
     new Map(entries.map(v => [v.name, v])).values()
   ).reverse().map(({ id, meal, date, ...v }) => v), [entries])
