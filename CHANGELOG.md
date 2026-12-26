@@ -4,6 +4,10 @@ Die neuesten Änderungen stehen oben. [Alle Commits auf GitHub](https://github.c
 
 ## 26. Dezember 2026
 
+### Schnellere Seitenwechsel
+
+- Seiten und grüne Tab-Markierung gleiten in 340 statt 490 ms zum Ziel. Die sanfte Beschleunigung und das Abbremsen bleiben erhalten. Nach dem Wischen verkürzt sich die Restdauer je nach Strecke.
+
 ### Ursprüngliches Tempo für Seitenwechsel
 
 - Ein vollständiger Wechsel dauert wieder 490 statt 392 Millisekunden. Nach dem Loslassen richtet sich die Dauer nach dem verbleibenden Weg.
