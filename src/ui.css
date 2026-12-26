@@ -275,22 +275,6 @@ nav button[aria-current] {
   white-space: nowrap;
   justify-content: center;
 }
-.dayinput input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  width: 100%;
-  height: 100%;
-  cursor: pointer;
-  padding: 0;
-}
-.dayinput input::-webkit-calendar-picker-indicator {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  cursor: pointer;
-}
 .overview,
 .lower,
 .stats {
@@ -1780,7 +1764,7 @@ nav button svg { pointer-events: none }
   border-radius: 17px;
   background: #e1f3df;
   pointer-events: none;
-  transition: transform 390ms cubic-bezier(.22,.74,.24,1);
+  transition: transform 312ms cubic-bezier(.22,.74,.24,1);
 }
 .bottomNav button {
   position: relative;
@@ -1793,7 +1777,7 @@ nav button svg { pointer-events: none }
 }
 .bottomNav button svg { width: 22px; height: 22px }
 .bottomNav.motion-slide .tabMarker {
-  transition: transform 390ms cubic-bezier(.22,.74,.24,1) !important;
+  transition: transform 312ms cubic-bezier(.22,.74,.24,1) !important;
 }
 .pageContent { padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px)) }
 .toast { bottom: calc(94px + env(safe-area-inset-bottom, 0px)) }
@@ -1808,4 +1792,84 @@ nav button svg { pointer-events: none }
     box-shadow: 0 5px 25px #143d2d1f;
   }
   .bottomNav button { flex-direction: row; font-size: 14px; gap: 9px; padding: 13px 0 }
+}
+
+.daynav .dayinput {
+  width: auto;
+  border-radius: 22px;
+  color: var(--green);
+  font-weight: 780;
+  background: #edf6e9;
+  padding-inline: clamp(5px,1vw,12px);
+}
+.dateField {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  width:100%;
+  margin-top:7px;
+  padding:0 10px;
+  height:48px;
+  border:1px solid #dfe6dc;
+  border-radius:13px;
+  background:#f7faf6;
+  color:var(--green);
+  font-size:14px;
+}
+.calendar {
+  margin:auto;
+  width:min(394px,94vw);
+  border-radius:26px;
+  max-height:92vh;
+  max-height:92dvh;
+  background:white;
+  color:var(--ink);
+  box-shadow:0 15px 65px #11281935;
+}
+.calendar::backdrop { background:#10291e61 }
+.calInner { padding:16px clamp(12px,4vw,22px) 18px }
+.calendar button,.calTop,.calTop span,.calMonth,.calFoot,.calFoot span {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+}
+.calTop,.calMonth,.calFoot { justify-content:space-between }
+.calTop { color:var(--green);font-size:14px;font-weight:750 }
+.calendar button { border-radius:50px; color:inherit }
+.calTop button,.calMonth button:not(:nth-child(2)) {
+  background:#f2f6ef;
+  width:38px;
+  height:38px;
+}
+.calMonth { margin:17px 0 15px }
+.calMonth button:nth-child(2) { font-size:19px; font-weight:820; min-height:40px }
+.calMonth [aria-expanded=true] svg { transform:rotate(180deg) }
+.calJump { display:grid;grid-template-columns:1.6fr 1fr;gap:8px;margin-bottom:12px }
+.calGrid { display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;row-gap:2px }
+.calWeek { font-size:12px;color:#627366;font-weight:750;margin:10px 0 }
+.calDates button {
+  position:relative;
+  aspect-ratio:1;
+  width:100%;
+  max-width:46px;
+  justify-self:center;
+  font-size:15px;
+  font-weight:690;
+}
+.calDates .outside { color:#8a968e }
+.calDates [aria-current=date] { background:#e4f6d5; color:var(--green) }
+.calDates [aria-pressed=true],.calFoot button { background:var(--green);color:white }
+.calendar i { width:5px;height:5px;border-radius:50%;background:#468354 }
+.calDates i { position:absolute;bottom:9% }
+.calDates [aria-pressed=true] i { background:var(--accent) }
+.calFoot { border-top:1px solid var(--border);margin-top:15px;padding-top:14px;font-size:12px;color:#536759 }
+.calFoot button { font-size:14px;font-weight:750;padding:11px 22px }
+.calendar button:focus-visible { outline:2px solid #48833c;outline-offset:-2px }
+@media(hover:hover) {
+  .calendar button:enabled:hover:not([aria-pressed=true]):not(.calFoot button) { background:#edf6e9 }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .calendar[open],.calJump { animation:rise 190ms ease-out }
+  .calendar[open]::backdrop,.calDates { animation:appear 155ms ease-out }
 }

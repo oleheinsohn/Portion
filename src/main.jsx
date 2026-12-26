@@ -1,3 +1,4 @@
+import {DatePicker} from './Calendar'
 import { Pager } from './Pager'
 import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -13,7 +14,6 @@ import {
   Utensils,
   ChevronLeft,
   ChevronRight,
-  CalendarDays,
   Plus,
   ScanBarcode,
   Camera,
@@ -53,57 +53,6 @@ const macroIcons = { p: Beef, c: Wheat, f: Droplet }
 const mealNow = () => {
   const h = new Date().getHours()
   return h < 11 ? 0 : h < 16 ? 1 : h < 21 ? 2 : 3
-}
-function DatePicker({ date, setDate }) {
-  const ref = useRef(null)
-  const d = new Date(date + 'T12:00:00')
-  const rel =
-    date === day()
-      ? 'Heute'
-      : date === shift(day(), -1)
-        ? 'Gestern'
-        : date === shift(day(), 1)
-          ? 'Morgen'
-          : ''
-  return (
-    <div className="daynav">
-      <button
-        aria-label="Vorheriger Tag"
-        onClick={() => setDate(shift(date, -1))}
-      >
-        <ChevronLeft />
-      </button>
-      <div className="dayinput">
-        <CalendarDays size={18} />
-        <span key={date}>{rel ? rel + ', ' : ''}
-        {d.toLocaleDateString('de-DE', {
-          day: 'numeric',
-          month: rel ? 'short' : 'numeric',
-          year: rel ? undefined : 'numeric',
-        })}
-        </span><input
-          aria-label="Datum auswählen"
-          type="date"
-          value={date}
-          ref={ref}
-          min="1900-01-01"
-          max="9999-12-31"
-          onClick={(e) => {
-            try {
-              e.currentTarget.showPicker()
-            } catch {}
-          }}
-          onChange={(e) => {
-            if (e.target.value && e.target.validity.valid)
-              setDate(e.target.value)
-          }}
-        />
-      </div>
-      <button aria-label="Nächster Tag" onClick={() => setDate(shift(date, 1))}>
-        <ChevronRight />
-      </button>
-    </div>
-  )
 }
 function Balance({ goals, total, edit }) {
   const diff = Math.round(goals.kcal - total.kcal),
@@ -551,7 +500,7 @@ function App({account}) {
         {account&&guest&&!hidden&&<div className="transferNote"><span>Auf diesem Gerät sind noch Gastdaten vorhanden.</span><button onClick={()=>open('transfer')}>Übernehmen</button><button className="icon" aria-label="Später" onClick={()=>setHidden(true)}>×</button></div>}
         <div className="heading">
           <h1>{index === 0 ? 'Mein Tagebuch' : tabs[index][0]}</h1>
-          {index !== 2 && <DatePicker {...{ date, setDate }} />}
+          {index !== 2 && <DatePicker entries={db.entries} {...{ date, setDate }} />}
         </div>
         {index === 0 ? (
           <>

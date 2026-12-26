@@ -1,3 +1,4 @@
+import {DatePicker} from './Calendar'
 import React, { useEffect, useState, useRef } from 'react'
 import {
   Camera, Pencil, BookPlus,
@@ -294,7 +295,7 @@ function Goals({ goals, update }) {
     </form>
   )
 }
-function Editor({ food, meal, date, save, remove }) {
+function Editor({ entries, food, meal, date, save, remove }) {
   const [f, set] = useState({ ...empty, date, meal, ...food })
   const change = (k, v) => set((prev) => ({ ...prev, [k]: v }))
   const manual = !food?.name || food.kcal === '' || food.kcal == null
@@ -356,17 +357,7 @@ function Editor({ food, meal, date, save, remove }) {
             ))}
           </select>
         </label>
-        <label>
-          Datum
-          <input
-            type="date"
-            min="1900-01-01"
-            max="9999-12-31"
-            required
-            value={f.date}
-            onChange={(e) => change('date', e.target.value)}
-          />
-        </label>
+        <DatePicker field date={f.date} entries={entries} setDate={value=>change('date',value)}/>
       </div>
       <div className="fields amount">
         <NumberBox
@@ -612,7 +603,7 @@ export function Sheet({ motion:pageMotion, chooseMotion, modal, setModal, db, up
         {kind === 'photo' && <Photo {...{ pick, search }} />}
         {kind === 'barcode' && <Barcode {...{ pick }} />}
         {['edit', 'add'].includes(kind) && (
-          <Editor
+          <Editor entries={db.entries}
             {...{ food, meal, date }}
             remove={() => navigate('remove', { food })}
             save={(item) =>
