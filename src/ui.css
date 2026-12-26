@@ -1682,7 +1682,7 @@ summary {
   .searchbox button, .accountTabs [aria-pressed=true] { animation: tick var(--speed) var(--ease-out) }
   nav [aria-current] svg { animation: selectTab 260ms var(--ease-out) }
   .graph i { transform-origin: bottom; animation: growBar 320ms var(--ease-out) }
-  .toast { animation: notify 2600ms ease both; pointer-events: none }
+  .toast { animation: notify 2600ms ease both; }
   button:enabled:active, a.secondary:active, summary:active {
     transform: scale(.973); transition-duration: 65ms;
   }
@@ -1733,7 +1733,7 @@ summary {
 }
 .pagePanel[aria-hidden=true] * { animation: none !important }
 @media (prefers-reduced-motion: no-preference) {
-  .entry, .savedFood { animation: appear 160ms ease-out }
+  .savedFood { animation: appear 160ms ease-out }
   .chips button[aria-pressed=true], .icon.add:focus-visible { animation: tick 180ms ease-out }
   .searchbox:focus-within { transition: box-shadow 150ms ease-out; box-shadow: 0 0 0 3px #184c3714 }
 }
@@ -1780,7 +1780,7 @@ nav button svg { pointer-events: none }
   transition: transform 340ms cubic-bezier(.22,.74,.24,1) !important;
 }
 .pageContent { padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px)) }
-.toast { bottom: calc(94px + env(safe-area-inset-bottom, 0px)) }
+.toast { bottom: calc(94px + env(safe-area-inset-bottom, 0px)); pointer-events: none; }
 @media (min-width: 791px) {
   .bottomNav {
     width: 550px;
@@ -1947,15 +1947,15 @@ nav button svg { pointer-events: none }
   50% { opacity: .48; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .entry.entryAdded { animation: entryArrive 780ms cubic-bezier(.22,.74,.24,1) both; }
-  .goalIcon.goalPop { animation: goalPop 420ms 250ms cubic-bezier(.2,.8,.25,1) both; }
+  .entry.entryAdded { animation: entryArrive 780ms cubic-bezier(.22,.74,.24,1) backwards; }
+  .goalIcon.goalPop { animation: goalPop 420ms calc(250ms + var(--diary-delay, 0ms)) cubic-bezier(.2,.8,.25,1) both; }
   .goalIcon.goalPop::after {
     content: ''; position: absolute; inset: -2px; border: 2px solid currentColor;
     border-radius: 50%; pointer-events: none;
-    animation: goalRipple 640ms 320ms ease-out both;
+    animation: goalRipple 640ms calc(320ms + var(--diary-delay, 0ms)) ease-out both;
   }
   .goalCelebration .bar i, .goalCelebration .arc {
-    animation: goalBarFlash 520ms 360ms ease-in-out;
+    animation: goalBarFlash 520ms calc(360ms + var(--diary-delay, 0ms)) ease-in-out;
   }
   .valueUpdate { display: inline-block; animation: tick 300ms cubic-bezier(.22,.74,.24,1); }
   .balanceText .valueUpdate { display: block; }
@@ -1964,5 +1964,54 @@ nav button svg { pointer-events: none }
   a[href]:active, input:not([type=hidden]):active, select:active, textarea:active {
     scale: .985;
     transition: scale 90ms ease-out;
+  }
+}
+
+.amountValue { display: inline-grid; font-variant-numeric: tabular-nums; }
+.amountValue > span { grid-area: 1 / 1; }
+.amountFinal { opacity: 0; user-select: none; }
+.tapPulse {
+  position: fixed;
+  pointer-events: none;
+  z-index: 40;
+  width: 42px;
+  height: 42px;
+  margin: -21px;
+  border-radius: 50%;
+  border: 1.5px solid #499767;
+  background: #99dc9838;
+  opacity: 0;
+}
+@keyframes tapWave {
+  from { transform: scale(.22); opacity: .8; }
+  to { transform: scale(1.15); opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tapPulse { animation: tapWave 350ms cubic-bezier(.18,.75,.32,1); }
+  .overview .bar i, .overview .arc { transition-delay: var(--diary-delay, 0ms); }
+  .installHelp { animation: rise 180ms ease-out; }
+  .dateField > span { animation: tick 180ms ease-out; }
+}
+
+/* On the narrowest screens the original icon columns are collapsed. */
+@media (max-width: 380px) {
+  .balanceText button { position: relative; }
+  .balanceText .statIcon.reachedIcon, .overview .macroIcon.reachedIcon {
+    position: absolute;
+    display: flex;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+  }
+  .balanceText .statIcon.reachedIcon { left: -20px; top: 21px; }
+  .overview .macroIcon.reachedIcon {
+    inset: auto -1px -5px auto;
+    background: #e2f5d9;
+    box-shadow: 0 0 0 1px white;
+    z-index: 1;
+  }
+  .balanceText .statIcon.reachedIcon svg, .overview .macroIcon.reachedIcon svg {
+    width: 13px;
+    height: 13px;
   }
 }

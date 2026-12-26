@@ -55,6 +55,30 @@ const mealNow = () => {
   const h = new Date().getHours()
   return h < 11 ? 0 : h < 16 ? 1 : h < 21 ? 2 : 3
 }
+// Animate only the changed number, without redrawing the entire diary each frame.
+function Amount({ value, digits = 0, feedback, nutrient }) {
+  const ref = useRef(null)
+  const previous = feedback?.from[nutrient]
+  const text = fmt(value, digits)
+  React.useLayoutEffect(() => {
+    const el = ref.current
+    el.textContent = text
+    if (previous == null || previous === value || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const start = performance.now()
+    const duration = feedback.delay + 430
+    let frame
+    function step(time) {
+      const progress = Math.max(0, Math.min(1, (time - start - feedback.delay) / 430))
+      const next = progress === 1 ? text : fmt(value + (previous - value) * (1 - progress) ** 3, digits)
+      if (el.textContent !== next) el.textContent = next
+      if (time - start < duration) frame = requestAnimationFrame(step)
+    }
+    step(start)
+    return () => cancelAnimationFrame(frame)
+  }, [value, previous, text, digits, feedback])
+  return <span className="amountValue"><span aria-hidden="true" ref={ref}/><span className="amountFinal">{text}</span></span>
+}
+
 function Balance({ goals, total, edit, feedback }) {
   const reached = goalReached(total.kcal, goals.kcal)
   const celebrate = feedback?.reached.includes('kcal')
@@ -116,7 +140,7 @@ function Balance({ goals, total, edit, feedback }) {
           <div>
             Gegessen
             <strong key={total.kcal} className={feedback ? 'valueUpdate' : undefined}>
-              {fmt(total.kcal)} <small>kcal</small>
+              <Amount value={total.kcal} feedback={feedback} nutrient="kcal"/> <small>kcal</small>
             </strong>
           </div>
         </div>
@@ -161,7 +185,7 @@ function Macros({ goals, total, edit, daily = false, feedback }) {
               <div className="row">
                 <b>{name}</b>
                 <span className="muted">
-                  <strong key={total[k]} className={feedback ? 'valueUpdate' : undefined}>{fmt(total[k], 1)}</strong> / {fmt(goals[k], 1)} g
+                  <strong key={total[k]} className={feedback ? 'valueUpdate' : undefined}><Amount value={total[k]} feedback={feedback} nutrient={k} digits={1}/></strong> / {fmt(goals[k], 1)} g
                 </span>
               </div>
               <div className="bar">
@@ -402,7 +426,7 @@ function App({account}) {
     }
     const result = d && changes.entries && !transfer ? entryFeedback(db, next, d) : null
     const event = result && (result.entryIds.length || result.reached.length)
-      ? { ...result, date:d, id:++feedbackSequence.current } : null
+      ? { ...result, date:d, id:++feedbackSequence.current, delay:page === 0 ? 0 : 240 } : null
     setFeedback(event)
     setDb(next);setModal(returnTo||null)
     if(d){setPage(0);setDate(d)}
@@ -524,7 +548,7 @@ function App({account}) {
         </div>
         {index === 0 ? (
           <>
-            <div className="overview">
+            <div className="overview" style={dayFeedback ? {'--diary-delay': dayFeedback.delay + 'ms'} : undefined}>
               <Balance {...{ goals: db.goals, total, edit }} feedback={dayFeedback} />
               <Macros {...{ goals: db.goals, total, edit }} daily feedback={dayFeedback} />
             </div>
@@ -569,5 +593,6 @@ function App({account}) {
     </>
   )
 }
-bindTapFeedback()
+const unbindTaps = bindTapFeedback()
+if (import.meta.hot) import.meta.hot.dispose(unbindTaps)
 createRoot(document.getElementById('root')).render(<Session>{account=><App key={account?.id||'guest'} account={account}/>}</Session>)

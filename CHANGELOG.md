@@ -4,6 +4,13 @@ Die neuesten Änderungen stehen oben. [Alle Commits auf GitHub](https://github.c
 
 ## 26. Dezember 2026
 
+### Sichtbares Tippfeedback und animierte Tageswerte
+
+- Beim Tippen erscheint am Berührungspunkt eine kurze Welle. Bedienelemente in älteren Browsern ohne separate Skalierung blenden beim Loslassen kurz ab. Die neuen Effekte berücksichtigen reduzierte Bewegung.
+- Beim Eintragen zählen die verzehrten Kalorien und die drei Makrowerte zum neuen Stand. Bei der Schnelleingabe aus „Lebensmittel“ beginnen Zähler und Fortschrittsbalken zeitversetzt, damit sie beim Wechsel ins Tagebuch sichtbar sind.
+- Auch auf schmalen Displays bis 380 Pixel sind alle vier animierten Zielhaken sichtbar. Winzige Rechenungenauigkeiten bei Dezimalwerten verhindern die Zielerkennung nicht mehr.
+- Neue Einträge blenden beim Auslaufen der Bestätigung kein zweites Mal ein. Statusmeldungen blockieren auch bei reduzierter Bewegung keine Bedienelemente.
+
 ### Animiertes Tagebuch und Ziele
 
 - Neue Mahlzeiteneinträge gleiten kurz ins Tagebuch und werden dezent hervorgehoben. Kalorienring, Makrobalken und Wertanzeigen reagieren auf den gespeicherten Eintrag.
