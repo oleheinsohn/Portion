@@ -1,0 +1,14 @@
+.vercel
+.env*
+
+node_modules
+dist
+public/ort-wasm-*
+public/vision-v1.onnx
+supabase/.temp/
+supabase/.branches/
+*.pem
+*.key
+*Admin*.txt
+*.zip
+*.log
