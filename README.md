@@ -6,7 +6,7 @@ Der Gastmodus speichert lokal. Angemeldete Nutzer speichern ihre Daten getrennt 
 
 Für das bestehende Projekt `portion-kalorientracker` bleiben die Variablen `VITE_SUPABASE_URL` und `VITE_SUPABASE_PUBLISHABLE_KEY` in Vercel. Lokal können sie in `.env.local` gesetzt werden. Ohne diese Angaben läuft der Gastmodus. Die Migration und die Funktion `portion-register` sind bereits auf Supabase eingerichtet.
 
-Vor jedem Push mit Node 24 die Befehle `npm ci`, `npm test`, `node tests/registration.mjs` und `npm run build` ausführen. Für die automatische Veröffentlichung das GitHub-Repository Portion mit dem bestehenden Vercel-Projekt verbinden und den Hauptbranch als Produktionsbranch verwenden. Der Build lädt das geprüfte KI-Modell bei Bedarf herunter.
+Vor jedem Push mit Node 24 die Befehle `npm ci`, `npm test`, `node tests/registration.mjs` und `npm run build` ausführen. Das GitHub-Repository `oleheinsohn/Portion` ist mit dem Vercel-Projekt `portion-kalorientracker` verbunden. Änderungen auf `main` sind für die automatische Veröffentlichung auf [Portion](https://portion-kalorientracker.vercel.app) vorgesehen. Der Build lädt das geprüfte KI-Modell bei Bedarf herunter.
 
 # Portion
 
@@ -34,7 +34,7 @@ npm run dev
 
 `npm run build` erzeugt die Website in `dist`. `npm run preview` startet eine Vorschau. Die lokale Entwicklung und die statische Vorschau können den Produktabruf direkt an Open Food Facts senden. In Vercel läuft dafür die Funktion `api/product.js` mit einem öffentlichen Cache für Produktdaten. Diese Funktion erhält die Nummer des Barcodes. Der Produktabruf überträgt keine Bilder oder Tagebucheinträge. Für den KI-Scan sind keine API-Schlüssel erforderlich.
 
-Das Projekt enthält keine Vercel-Zugangsdaten. Für Aktualisierungen die CLI mit dem richtigen Konto anmelden, das bestehende Projekt `portion-kalorientracker` über `vercel link` auswählen und die Vorschau mit `vercel deploy` prüfen. `vercel deploy --prod` veröffentlicht den aktuellen Stand. Das reine Hochladen von `dist` enthält die Vercel-Funktion nicht.
+Prüfe nach dem Push unter „Deployments“ in Vercel, ob der Commit auf `main` den Status „Ready“ für „Production“ erreicht hat. Zugangsdaten bleiben außerhalb des Repositorys. Die Serverfunktion `api/product.js` gehört zur Veröffentlichung und ist im statischen Ordner `dist` allein nicht enthalten.
 
 ## Modell und Daten
 
