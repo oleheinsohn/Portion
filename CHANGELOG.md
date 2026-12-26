@@ -4,6 +4,12 @@ Die neuesten Änderungen stehen oben. [Alle Commits auf GitHub](https://github.c
 
 ## 26. Dezember 2026
 
+### Animiertes Tagebuch und Ziele
+
+- Neue Mahlzeiteneinträge gleiten kurz ins Tagebuch und werden dezent hervorgehoben. Kalorienring, Makrobalken und Wertanzeigen reagieren auf den gespeicherten Eintrag.
+- Beim Überschreiten eines Tagesziels (Kalorien, Eiweiß, Kohlenhydrate oder Fett) erscheint eine animierte Zielmarkierung und eine Meldung. Bereits erreichte Ziele werden nicht bei jedem weiteren Eintrag erneut animiert; ein reiner Datumswechsel löst keine Erfolgsmeldung aus.
+- Alle antippbaren Bedienelemente erhalten eine kurze Druck-/Loslassreaktion. Bestehende Wisch- und Dialoganimationen bleiben erhalten; die neuen Effekte berücksichtigen reduzierte Bewegung.
+
 ### Portion als App installieren
 
 - In den Einstellungen gibt es eine neue Installationsoption. Unterstützte Browser öffnen den nativen Installationsdialog; für iPhone/iPad sowie andere Browser werden bei Bedarf passende Schritte angezeigt.

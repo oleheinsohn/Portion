@@ -42,6 +42,7 @@ import {
 } from './nutrition'
 
 import {addServing,mergeFoods} from './favorites.js'
+import {bindTapFeedback, entryFeedback, goalNames, goalReached} from './feedback.js'
 import {Session} from './accounts'
 import {guestKey,guestData,loadDiary,persistDiary,client} from './account'
 const tabs = [
@@ -54,11 +55,13 @@ const mealNow = () => {
   const h = new Date().getHours()
   return h < 11 ? 0 : h < 16 ? 1 : h < 21 ? 2 : 3
 }
-function Balance({ goals, total, edit }) {
+function Balance({ goals, total, edit, feedback }) {
+  const reached = goalReached(total.kcal, goals.kcal)
+  const celebrate = feedback?.reached.includes('kcal')
   const diff = Math.round(goals.kcal - total.kcal),
     pct = Math.min(1, total.kcal / goals.kcal)
   return (
-    <section className="balance">
+    <section className={'balance' + (celebrate ? ' goalCelebration' : '')} data-goal-reached={reached}>
       <svg
         className="lines"
         viewBox="0 0 600 260"
@@ -112,14 +115,14 @@ function Balance({ goals, total, edit }) {
           </span>
           <div>
             Gegessen
-            <strong>
+            <strong key={total.kcal} className={feedback ? 'valueUpdate' : undefined}>
               {fmt(total.kcal)} <small>kcal</small>
             </strong>
           </div>
         </div>
-        <button onClick={edit} aria-label="Tagesziel ändern">
-          <span className="statIcon">
-            <Target />
+        <button onClick={edit} aria-label={reached ? "Tagesziel ändern – Kalorienziel erreicht" : "Tagesziel ändern"}>
+          <span key={celebrate ? feedback.id : 'target'} className={'statIcon goalIcon' + (reached ? ' reachedIcon' : '') + (celebrate ? ' goalPop' : '')} title={reached ? 'Kalorienziel erreicht' : undefined}>
+            {reached ? <Check aria-label="Kalorienziel erreicht"/> : <Target />}
           </span>
           <div>
             Tagesziel <Pencil size={12} />
@@ -132,7 +135,7 @@ function Balance({ goals, total, edit }) {
     </section>
   )
 }
-function Macros({ goals, total, edit }) {
+function Macros({ goals, total, edit, daily = false, feedback }) {
   return (
     <section className="card macros">
       <div className="row">
@@ -147,16 +150,18 @@ function Macros({ goals, total, edit }) {
       </div>
       {Object.entries(macro).map(([k, name]) => {
         const Icon = macroIcons[k]
+        const reached = daily && goalReached(total[k], goals[k])
+        const celebrate = feedback?.reached.includes(k)
         return (
-          <div key={k} className={'macro ' + k}>
-            <span className="macroIcon">
-              <Icon />
+          <div key={k} className={'macro ' + k + (celebrate ? ' goalCelebration' : '')} data-goal-reached={reached}>
+            <span key={celebrate ? feedback.id : 'icon'} className={'macroIcon goalIcon' + (reached ? ' reachedIcon' : '') + (celebrate ? ' goalPop' : '')} role={reached ? 'img' : undefined} aria-label={reached ? goalNames[k] + ' erreicht' : undefined} title={reached ? goalNames[k] + ' erreicht' : undefined}>
+              {reached ? <Check aria-label={goalNames[k] + ' erreicht'}/> : <Icon />}
             </span>
             <div className="grow">
               <div className="row">
                 <b>{name}</b>
                 <span className="muted">
-                  <strong>{fmt(total[k], 1)}</strong> / {fmt(goals[k], 1)} g
+                  <strong key={total[k]} className={feedback ? 'valueUpdate' : undefined}>{fmt(total[k], 1)}</strong> / {fmt(goals[k], 1)} g
                 </span>
               </div>
               <div className="bar">
@@ -173,7 +178,7 @@ function Macros({ goals, total, edit }) {
     </section>
   )
 }
-function MealList({ entries, open }) {
+function MealList({ entries, open, feedback }) {
   return (
     <div className="meals">
       <h2>Mahlzeiten</h2>
@@ -215,7 +220,7 @@ function MealList({ entries, open }) {
               {items.map((item) => (
                 <button
                   key={item.id}
-                  className="entry"
+                  className={'entry' + (feedback?.entryIds.includes(item.id) ? ' entryAdded' : '')}
                   onClick={() => open('edit', { food: item, meal: i })}
                 >
                   <span>
@@ -354,6 +359,7 @@ function App({account}) {
     [date, setDate] = useState(day),
     [modal, setModal] = useState(null),
     [notice, setNotice] = useState(''),
+    [feedback, setFeedback] = useState(null),
     [warning, setWarning] = useState(false)
   const entries = React.useMemo(() => db.entries.filter(e => e.date === date), [db.entries, date])
   const total = sum(entries)
@@ -362,6 +368,13 @@ function App({account}) {
   const edit = () => open('goals')
   const close = () => {if(!syncing){setProblem('');setModal(null)}}
   const timer = useRef()
+  const feedbackSequence = useRef(0)
+  useEffect(() => () => clearTimeout(timer.current), [])
+  const dayFeedback = feedback?.date === date ? feedback : null
+  function selectDate(value) {
+    if (value !== date && feedback) { setFeedback(null); setNotice('') }
+    setDate(value)
+  }
   const current=useRef(0)
   async function update(changes,message,d,transfer=false,returnTo=null){
     if(syncing)return
@@ -387,11 +400,15 @@ function App({account}) {
       try{ localStorage.setItem(guestKey,JSON.stringify(next));setWarning(false) }
       catch{ setWarning(true);message='Nur bis zum Neuladen gespeichert' }
     }
+    const result = d && changes.entries && !transfer ? entryFeedback(db, next, d) : null
+    const event = result && (result.entryIds.length || result.reached.length)
+      ? { ...result, date:d, id:++feedbackSequence.current } : null
+    setFeedback(event)
     setDb(next);setModal(returnTo||null)
     if(d){setPage(0);setDate(d)}
     setNotice(message)
     clearTimeout(timer.current)
-    timer.current=setTimeout(()=>setNotice(''),2600)
+    timer.current=setTimeout(()=>{setNotice('');setFeedback(null)}, event?.reached.length ? 3600 : 2600)
   }
   useEffect(()=>{
     const sync=(e)=>{
@@ -432,7 +449,10 @@ function App({account}) {
   const tabTouch = useRef(null)
   function changePage(i) {
     if (i === page) document.querySelector('.pagePanel[aria-hidden="false"]')?.scrollTo(0, 0)
-    else setPage(i)
+    else {
+      if (feedback) { setFeedback(null); setNotice('') }
+      setPage(i)
+    }
   }
   return (
     <>
@@ -442,7 +462,7 @@ function App({account}) {
             className="brand"
             onClick={() => {
               changePage(0)
-              setDate(day())
+              selectDate(day())
             }}
           >
             <img src="/leaf.svg" alt="" />
@@ -500,16 +520,16 @@ function App({account}) {
         {account&&guest&&!hidden&&<div className="transferNote"><span>Auf diesem Gerät sind noch Gastdaten vorhanden.</span><button onClick={()=>open('transfer')}>Übernehmen</button><button className="icon" aria-label="Später" onClick={()=>setHidden(true)}>×</button></div>}
         <div className="heading">
           <h1>{index === 0 ? 'Mein Tagebuch' : tabs[index][0]}</h1>
-          {index !== 2 && <DatePicker entries={db.entries} {...{ date, setDate }} />}
+          {index !== 2 && <DatePicker entries={db.entries} date={date} setDate={selectDate} />}
         </div>
         {index === 0 ? (
           <>
             <div className="overview">
-              <Balance {...{ goals: db.goals, total, edit }} />
-              <Macros {...{ goals: db.goals, total, edit }} />
+              <Balance {...{ goals: db.goals, total, edit }} feedback={dayFeedback} />
+              <Macros {...{ goals: db.goals, total, edit }} daily feedback={dayFeedback} />
             </div>
             <div className="lower">
-              <MealList key={date} {...{ entries, open }} />
+              <MealList key={date} {...{ entries, open }} feedback={dayFeedback} />
               <Quick open={open} />
             </div>
           </>
@@ -519,7 +539,7 @@ function App({account}) {
             date={date}
             go={(d) => {
               if (d) {
-                setDate(d)
+                selectDate(d)
                 changePage(0)
               } else edit()
             }}
@@ -538,12 +558,16 @@ function App({account}) {
       </Pager>
       {modal && <Sheet {...{ motion, chooseMotion, modal, setModal, db, update, date, close, account, guest, moveGuest, syncing, problem, setProblem, instant }} />}
       {notice && (
-        <div key={timer.current} className="toast" role="status">
-          <Check />
-          {notice}
+        <div key={timer.current} className={'toast' + (feedback ? ' diaryToast' : '') + (feedback?.reached.length ? ' goalToast' : '')} role="status">
+          <span className="toastMark"><Check /></span>
+          <div>
+            {notice}
+            {!!feedback?.reached.length && <small>{feedback.reached.map(key => goalNames[key] + ' erreicht').join(' · ')}</small>}
+          </div>
         </div>
       )}
     </>
   )
 }
+bindTapFeedback()
 createRoot(document.getElementById('root')).render(<Session>{account=><App key={account?.id||'guest'} account={account}/>}</Session>)
