@@ -2,6 +2,14 @@
 
 Die neuesten Änderungen stehen oben. [Alle Commits auf GitHub](https://github.com/oleheinsohn/Portion/commits/main/)
 
+## 27. Dezember 2026
+
+### Scrollbalken synchron zum Seitenwechsel ausblenden
+
+- Der Scrollbalken von Tagebuch, Statistik und Lebensmitteln bleibt am rechten Bildschirmrand. Beim Wischen und beim Antippen eines Tabs blendet er sich im Takt der Seitenbewegung aus. Ein vollständiger Wechsel dauert weiterhin 340 ms.
+- Beim vertikalen Scrollen erscheint der Balken wieder und blendet sich nach einer kurzen Pause aus. Die Inhaltsbreite und die Scrollposition jeder Seite bleiben erhalten.
+- Am Desktop lässt sich der Balken mit der Maus ziehen. Bei erzwungenen Systemfarben bleibt der native Scrollbalken verfügbar.
+
 ## 26. Dezember 2026
 
 ### Flüssigere Übergänge im Tagebuch und in der Navigation

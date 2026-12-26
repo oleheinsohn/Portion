@@ -1703,6 +1703,7 @@ summary {
 }
 
 .pager {
+  position: relative;
   --header-height: 81px;
   height: calc(100vh - var(--header-height));
   height: calc(100dvh - var(--header-height));
@@ -1726,7 +1727,29 @@ summary {
   overflow-x: hidden;
   overflow-y: auto;
   touch-action: pan-y pinch-zoom;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+}
+.pagePanel::-webkit-scrollbar { display: none; }
+.scrollRail {
+  position: absolute;
+  inset: 5px 3px 5px auto;
+  width: 4px;
+  pointer-events: none;
+}
+.scrollThumb {
+  border-radius: 8px;
+  background: #486758a6;
+  opacity: 0;
+  transition: opacity 340ms cubic-bezier(.22,.74,.24,1);
+}
+.scrollThumb.visible { opacity: 1; transition-duration: 100ms; }
+@media (max-width: 790px) {
+  .scrollRail { width: 3px; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (forced-colors: active) {
+  .scrollRail { display: none; }
+  .pagePanel { scrollbar-width: auto; }
+  .pagePanel::-webkit-scrollbar { display: block; }
 }
 .pagePanel[aria-hidden=true] {
   pointer-events: none;
