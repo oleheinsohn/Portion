@@ -1817,7 +1817,12 @@ nav button svg { pointer-events: none }
   font-size:14px;
 }
 .calendar {
-  margin:auto;
+  position:fixed;
+  z-index:20;
+  overflow:auto;
+  overscroll-behavior:contain;
+  border:1px solid var(--border);
+  margin:0;
   width:min(394px,94vw);
   border-radius:26px;
   max-height:92vh;
@@ -1826,7 +1831,7 @@ nav button svg { pointer-events: none }
   color:var(--ink);
   box-shadow:0 15px 65px #11281935;
 }
-.calendar::backdrop { background:#10291e61 }
+
 .calInner { padding:16px clamp(12px,4vw,22px) 18px }
 .calendar button,.calTop,.calTop span,.calMonth,.calFoot,.calFoot span {
   display:flex;
@@ -1870,6 +1875,6 @@ nav button svg { pointer-events: none }
   .calendar button:enabled:hover:not([aria-pressed=true]):not(.calFoot button) { background:#edf6e9 }
 }
 @media(prefers-reduced-motion:no-preference) {
-  .calendar[open],.calJump { animation:rise 190ms ease-out }
-  .calendar[open]::backdrop,.calDates { animation:appear 155ms ease-out }
+  .calendar,.calJump { animation:rise 190ms ease-out }
+  .calDates { animation:appear 155ms ease-out }
 }
