@@ -4,6 +4,12 @@ Die neuesten Änderungen stehen oben. [Alle Commits auf GitHub](https://github.c
 
 ## 26. Dezember 2026
 
+### Portion als App installieren
+
+- In den Einstellungen gibt es eine neue Installationsoption. Unterstützte Browser öffnen den nativen Installationsdialog; für iPhone/iPad sowie andere Browser werden bei Bedarf passende Schritte angezeigt.
+- Portion startet vom Homescreen aus als eigenständige Web-App ohne Browserleiste, mit dem bestehenden Portion-Symbol.
+- Der schlanke Service Worker lädt die aktuelle Anwendung aus dem Netz und zeigt bei fehlender Verbindung einen Hinweis. Er speichert weder Nutzerdaten noch das KI-Modell im Cache; eine vollständige Offline-Nutzung ist nicht eingeführt.
+
 ### Ursprüngliche Wischkurve
 
 - Seitenwechsel und Tab-Markierung starten wieder direkt und bremsen zum Ziel hin sanft ab. Die Dauer für einen vollständigen Wechsel bleibt bei 340 ms.

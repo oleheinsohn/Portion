@@ -1878,3 +1878,30 @@ nav button svg { pointer-events: none }
   .calendar,.calJump { animation:rise 190ms ease-out }
   .calDates { animation:appear 155ms ease-out }
 }
+
+
+/* Homescreen installation */
+.installOption {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  background: #fcfdfb;
+}
+.installIntro { display: flex; align-items: center; gap: 12px; }
+.installIntro img { flex: 0 0 44px; }
+.installIntro h3 { margin: 0 0 3px; }
+.installIntro small { display: block; }
+.installStatus { display: flex; align-items: center; gap: 8px; color: #174a34; font-size: 13px; font-weight: 750; }
+.installHelp {
+  display: flex;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #f0f5eb;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.installHelp svg { flex-shrink: 0; color: #174a34; margin-top: 2px; }
+.installHelp p { margin: 5px 0 0; }

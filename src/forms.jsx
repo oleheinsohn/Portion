@@ -1,4 +1,5 @@
 import {DatePicker} from './Calendar'
+import {InstallOption} from './Install'
 import React, { useEffect, useState, useRef } from 'react'
 import {
   Camera, Pencil, BookPlus,
@@ -552,6 +553,7 @@ export function Sheet({ motion:pageMotion, chooseMotion, modal, setModal, db, up
                 <option value="slide">Immer seitlich gleiten</option>
               </select>
             </label>
+            <InstallOption />
             <h3>Deine Daten</h3>
             <p>{account?'Deine Einträge und Ziele werden bei Supabase in Frankfurt gespeichert. Melde dich auf gemeinsam genutzten Geräten nach der Nutzung ab.':'Dein Gasttagebuch liegt nur in diesem Browser. Wenn du die Website-Daten löschst, gehen deine Gastdaten verloren.'}</p>
             <a
