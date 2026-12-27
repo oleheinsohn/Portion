@@ -2,6 +2,7 @@ import {DatePicker} from './Calendar'
 import { Pager } from './Pager'
 import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
+import { Analytics } from '@vercel/analytics/react'
 import {
   BookOpen,
   ChartNoAxesColumn,
@@ -631,4 +632,4 @@ function App({account}) {
 }
 const unbindTaps = bindTapFeedback()
 if (import.meta.hot) import.meta.hot.dispose(unbindTaps)
-createRoot(document.getElementById('root')).render(<Session>{account=><App key={account?.id||'guest'} account={account}/>}</Session>)
+createRoot(document.getElementById('root')).render(<><Session>{account=><App key={account?.id||'guest'} account={account}/>}</Session><Analytics/></>)
