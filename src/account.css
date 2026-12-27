@@ -6,7 +6,7 @@
 .loginChip svg{width:18px;height:18px}
 .accountTabs{background:#f1f4ef;border-radius:15px;padding:4px}
 .accountTabs button{flex:1;text-align:center;padding:11px 6px;font-size:14px;color:#546a5b}
-.accountTabs button[aria-pressed=true]{background:white;box-shadow:0 1px 5px #0e2e2217;border-radius:12px;color:#194b36;font-weight:800}
+.accountTabs button[aria-pressed=true]{background:white;box-shadow:0 0 0 1px var(--border);border-radius:12px;color:#194b36;font-weight:500}
 .accountIntro{padding:9px 0 4px;gap:14px}
 .accountIntro h3,.people b{overflow-wrap:anywhere}
 .accountIntro>div{min-width:0}
